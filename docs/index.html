@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#faf9f5">
+  <meta name="description" content="Search members of Congress, congressional committees, donors and campaign finance filings. Trace contributions from people listing Anthropic as their employer, AnthroPAC and registered lobbyists.">
+  <title>Anthropic &amp; Congress · Capitol Ledger</title>
+  <link rel="icon" href="./assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./data/main.js"></script>
+  <script defer src="./data/panels.js"></script>
+  <script defer src="./data/policy.js"></script>
+  <script defer src="./data/context.js"></script>
+  <script defer src="./core.js"></script>
+  <script defer src="./explore.js"></script>
+  <script defer src="./records.js"></script>
+  <script defer src="./analysis.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <a id="skip" href="#main">Skip to content</a>
+  <header id="header"></header>
+  <main id="main" tabindex="-1">
+    <div class="opening wrap inner">
+      <strong>Capitol Ledger</strong>
+      <p>Opening the interactive records…</p>
+      <p>If loading stalls, refresh the page or <a class="textlink" href="./directory.html">open the text directory</a>.</p>
+    </div>
+    <noscript>
+      <style>.opening{display:none}</style>
+      <div class="wrap inner">
+      <h1>Anthropic &amp; Congress</h1>
+      <p><a class="btn primary" href="./directory.html">Open the funding directory</a></p>
+      <p>Use a browser with JavaScript for the interactive explorer. The data behind this site are also available in the
+      <a href="https://github.com/kevinnbass/congress-nvidia-posts-anthropic-gifts/tree/f57d4627b4b1ad0da5fc7a874dd8ebfdc38a688b/data/money">campaign contribution tables</a> and
+      <a href="https://github.com/kevinnbass/anthropic-network-money-congress/tree/c8b3e2bc655463bc95e607739c7b9117010b8b0a">wider network research</a>.</p>
+      </div>
+    </noscript>
+  </main>
+  <footer id="foot"></footer>
+  <dialog id="drawer" aria-labelledby="paneltitle"></dialog>
+  <dialog id="searchbox" aria-label="Search Capitol Ledger"></dialog>
+  <div id="notice" role="status" aria-live="polite"></div>
+</body>
+</html>
