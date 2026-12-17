@@ -1,6 +1,6 @@
 'use strict';
 const brand=()=>`<a class="brand" href="#/" aria-label="Capitol Ledger home"><img width="34" height="34" src="${localAsset('mark.svg')}" alt=""><span>Capitol Ledger</span></a>`;
-const navigation=[['','Overview',['']],['members','Members',['members','member','compare']],['committees','Committees',['committees','committee','recipient','recipients','fund','funds']],['donors','Donors',['donors','donor']],['analysis','Analysis',['analysis']],['methodology','Methodology',['methodology']]];
+const navigation=[['','Overview',['']],['members','Members',['members','member','compare']],['committees','Committees',['committees','committee','recipient','recipients','fund','funds']],['donors','Donors',['donors','donor']],['organizations','Organizations',['organization','organizations']],['analysis','Analysis',['analysis']],['methodology','Methodology',['methodology']]];
 const secondary=[['funds','Outside committees'],['ledger','Contribution records'],['bills','Bills & lobbying'],['recipients','Campaign recipients'],['outside','Other money'],['network','Wider network'],['data','Download data']];
 function siteHeader(){
   const records=[['ledger','Contribution records'],['recipients','Campaign recipients'],['funds','Outside committees'],['outside','Other money'],['network','Wider network'],['bills','Bills & lobbying'],['compare','Compare members']];
@@ -18,7 +18,7 @@ function siteFooter(){
   const column=(name,items)=>`<div class="footer-col">${stamp(name)}${items.map(([key,label])=>link(key,label)).join('')}</div>`;
   return `<div class="wrap"><div class="footer-main"><div>${brand()}<p>Independent research on campaign finance, lobbying and the U.S. Congress.</p>
     <p>119th Congress · 2026 edition</p></div>
-    ${column('Explore',[['members','Members of Congress'],['committees','Committees'],['donors','Donors'],['compare','Compare members'],['analysis','Analysis']])}
+    ${column('Explore',[['members','Members of Congress'],['committees','Committees'],['donors','Donors'],['organizations','Organizations'],['compare','Compare members'],['analysis','Analysis']])}
     ${column('Records',secondary.slice(0,-1))}
     <div class="footer-col">${stamp('Research')+link('methodology','Methodology')+link('data','Sources & downloads')+external(directoryURL(),'Printable directory')}</div></div>
     <div class="footer-note"><span>Built from public disclosures. A contribution alone cannot establish influence.</span><button class="textlink" data-action="top">Back to top</button></div></div>`;
@@ -87,7 +87,7 @@ function overviewPage(){
     <div class="hero-content"><div class="eyebrow kicker"><span></span>Campaign finance explorer</div>
       <h1>Anthropic<br><em>&amp;</em> Congress</h1>
       <p>Trace contributions from Anthropic employees, its PAC and its lobbyists to members of the U.S. Congress.</p>
-      <button class="search-open" data-action="search">${icon('search',22)}<span>Search a member, committee or donor</span><kbd>/</kbd></button>
+      <button class="search-open" data-action="search">${icon('search',22)}<span>Search people, committees and organizations</span><kbd>/</kbd></button>
     </div>
     <div class="hero-image"><img alt="" src="${localAsset('capitol.webp')}" width="1536" height="1024" fetchpriority="high"></div>
     </div></section>
@@ -99,8 +99,10 @@ function overviewPage(){
         ${tabs(chan,'by',c,'source-tabs')+topList(mainList,c)}
         ${note(fullChan[c]+' · '+fmtSourceDate(c)+'. '+(c==='employee'?'Includes joint fundraising shares, net of documented refunds.':c==='pac'?'Net of voids on the PAC’s own reports.':'Personal contributions by named lobbyists.'))}</section>
         <section class="home-stories">${band('Featured analysis',link('analysis','All stories','textlink'))}
-          ${['parties','concentration','seats'].map(s=>featureLink(s)).join('')}</section>
+          ${['hearing','timing','evaluators'].map(s=>featureLink(s)).join('')}</section>
       </div>
+      <section class="home-orgs">${band('Organizations in focus',link('organizations','All organizations','textlink'))}
+      ${orgStrip(['anthropic','nvidia','public-first-action','tarbell','coefficient','metr'])}</section>
       ${stateChart()}
       <section class="go-deeper">${band('Explore the records')}<div class="deep-links">
         ${[['ledger','receipt','Contributions',wordCount(gifts.length,'record')],['committees','building','Committees',wordCount(panels.length,'dated roster page')],['bills','book','Bills & lobbying',wordCount(bills.length,'named bill')],['outside','bars','Other money','Super PACs and more']].map(([url,i,title,sub])=>anchor(href(url),icon(i,25)+`<strong>${title}</strong><small>${sub}</small>`)).join('')}
@@ -122,6 +124,7 @@ function methodsPage(){
     'Each category uses its own reporting window. We count a member as reached when at least one category has a positive net amount. '+zeroNote
     )+fieldList(channelOrder.map(k=>[chan[k],channelNotes[k]]))+
     note('The dates on the overview span all three series. Amounts there are rounded. Open any figure for the underlying dollars and cents. Monthly miniatures cover Jan–Nov 2026. The semicircle uses one dot per member.')],
+    ...atlasMethods(),
     ['employee','Employee contributions',prose(
       `The study starts with individual contributions for which a donor listed Anthropic as employer. The published table contains ${count(preReturns.length)} entries, from October 30, 2022 to October 29, 2026. It includes founders, executives and other employees. A donor’s reported affiliation may vary across filings. The employee classification reflects what donors reported when they gave.`,
       `The original employee amount of ${cash(sum(preReturns))} falls by ${cash(-sum(returned))} after a same-day conduit reversal and three committee refunds. These four negative entries reduce the balance of the corresponding member and donor. The latest return is dated November 17, 2026. The donation amount and the reversal remain visible separately. ${storyLink('refunds','Read the reconciliation')}.`,
@@ -196,7 +199,7 @@ function dataPage(){
     band('Wider network')+note(networkText)+
     sheet('Member and candidate index','Each source type and outside spending direction in separate columns.','network-index',wide.all,networkCsv)+
     sheet('Counted financial records','Only rows included by the wider study’s member index.','network-records',wide.records,wideRowCsv)+
-    band('Original studies')+sourceRepositories()+note('The directories draw on two fixed releases and supplementary member research. '+link('methodology','Read the scope and coverage before combining records','textlink')+'.')+
+    atlasSheets(sheet)+band('Original studies')+sourceRepositories()+extraRepositoryLinks()+note('The directories draw on fixed public releases and supplementary research. '+link('methodology','Read the scope and coverage before combining records','textlink')+'.')+
     band('Credits')+licenseLinks());
 }
 function csvString(arr,mapper){
@@ -235,6 +238,7 @@ function bundleGuide(){
     '• The employer comparison has its own period and counting rules. The posting comparison is a draft study with a separate sample. Neither replaces the main contribution ledger.',
     '• Match network-records.member_id with network-index.id. Direction matters for outside spending. The wider study overlaps the main ledger and covers a different period.',
     '',
+    ...atlasGuide(),
     'Research releases',studyRoot+'/tree/'+sources.study,networkRoot+'/tree/'+sources.pack,
     'The site also incorporates supplementary committee, lobbying, filing and bill records described in Methodology.',
     '','Included tables',...exportData.map(t=>csvName(t.name)+'  '+wordCount(t.rows.length,'row')),''
@@ -313,6 +317,7 @@ async function copyURL(){
 
 const routes={
   '':overviewPage,members:membersPage,member:()=>memberPage(byKey.get(param)),compare:comparePage,
+  organizations:orgDirectory,organization:()=>orgPage(orgMap.get(param)),
   funds:fundsPage,fund:()=>fundPage(fundIndex.get(param)),
   committees:committeesPage,committee:()=>panelPage(committees.get(param)),recipients:recipientsPage,
   recipient:()=>recipientPage(recipientMap.get(param)),donors:donorsPage,donor:()=>donorPage(donorMap.get(param)),
@@ -377,7 +382,7 @@ async function render(options={}){
     }else if(options.stay){
       scrollTo(0,savedY);
       if(options.focus)$$('a[data-stay]',main).find(a=>a.getAttribute('href')===options.focus)?.focus({preventScroll:true});
-    }else if(page==='methodology'&&query.section&&document.getElementById('read-'+query.section)){
+    }else if((page==='methodology'||(page==='analysis'&&param==='states'))&&query.section&&document.getElementById('read-'+query.section)){
       document.getElementById('read-'+query.section).scrollIntoView({block:'start'});
     }else{
       main.focus({preventScroll:true});
@@ -404,6 +409,7 @@ function updateField(el){
   if(k==='by'&&page==='outside'){next.year=null;next.q=null;}
   if(k==='by'&&page==='network'&&el.value!=='t3b')next.side=null;
   if(k==='side'&&page==='network'&&el.value)next.by='t3b';
+  if(k==='payer'&&page==='analysis'&&param==='states'){next.type=null;next.q=null;}
   const selection=el.tagName==='INPUT'?[el.selectionStart,el.selectionEnd]:null;
   navigate(update(next),{replace:true,filter:k,selection,stay:true});
 }
@@ -430,7 +436,7 @@ function searchResults(input){
   const q=tidy(input);
   const box=$('#results');
   if(!q){
-    box.innerHTML=`<section class="result-group"><div>${stamp('Explore the ledger')}</div>${[['members','Members','Search by name, state, district or Bioguide ID','users'],['committees','Congressional committees','Browse panels and subcommittees','building'],['donors','Donors','Employees, lobbyists and AnthroPAC','users'],['recipients','Campaign recipients','Committees, PACs and reported payees','receipt'],['bills','Bills & lobbying','Legislation named in lobbying reports','book'],['ledger','Contributions','Open financial records and sources','data'],['network','Wider network','Look up former members and other candidates','grid']].map(([path,title,sub,i])=>found(href(path),title,sub,i)).join('')}</section>`;
+    box.innerHTML=`<section class="result-group"><div>${stamp('Explore the ledger')}</div>${[['members','Members','Search by name, state, district or Bioguide ID','users'],['committees','Congressional committees','Browse panels and subcommittees','building'],['organizations','Organizations','Research groups, companies, funders and lobbying firms','grid'],['donors','Donors','Employees, lobbyists and AnthroPAC','users'],['recipients','Campaign recipients','Committees, PACs and reported payees','receipt'],['bills','Bills & lobbying','Legislation named in lobbying reports','book'],['ledger','Contributions','Open financial records and sources','data'],['network','Wider network','Look up former members and other candidates','grid']].map(([path,title,sub,i])=>found(href(path),title,sub,i)).join('')}</section>`;
     return;
   }
   const memberResults=searchRank(people,q,r=>r.name);
@@ -440,19 +446,30 @@ function searchResults(input){
   const donorResults=searchRank(donors,q,r=>r.name);
   const payeeResults=searchRank(recipients,q,r=>r.name);
   const laws=searchRank(bills,q,r=>r.bill);
+  const orgResults=searchRank(orgRows,q,orgName);
   const articles=searchRank(stories,q,r=>r.title);
+  const stateResults=searchRank(stateNamesFiled,q,r=>r.name);
+  const orgHeading=searchSection('Organizations',orgResults,o=>found(href('organization/'+o.id),orgName(o),o.area,'building'),'organizations',q,4);
+  const namedOrg=orgResults.length&&norm(orgResults[0].name)===norm(q)&&
+    ![...donorResults,...committeesOutside].some(r=>norm(r.name)===norm(q));
   const filings=gifts.filter(r=>giftSearch(r,q));
   const outside=other.filter(r=>matches(norm([r.name,r.recipient,r.cid,r.file,r.quarter,r.date,otherTypes[r.source]].join(' ')),q));
+  const networkHeading=searchSection('Wider network',former,m=>found(href('network/'+m.id),m.name,netSub(m),'users'),'network',q,4);
+  const namedFormer=former.length&&norm(former[0].name)===norm(q);
   const sections=[
+    namedOrg?orgHeading:'',
     searchSection('Members',memberResults,m=>anchor(mlink(m),byline(m,38,`<small>${esc([m.chamber,partySeat(m),stateNames[m.state]].join(' · '))}</small>`),'result-link'),'members',q,5),
+    namedFormer?networkHeading:'',
     searchSection('Committees',panelResults,p=>found(plink(p),p.label,[p.parent?committees.get(p.parent).label:p.kind,date(p.date)].join(' · '),'building'),'committees',q,4,{scope:'all'}),
     searchSection('Donors',donorResults,d=>found(dlink(d),d.name,chan[d.channel]+' · '+cash(d.amount),'users'),'donors',q),
     searchSection('Bills',laws,b=>found(href('bill/'+b.id),b.bill+' · '+b.title,b.congress+'th Congress','book'),'bills',q,3),
     searchSection('Outside committees',committeesOutside,t=>found(href('fund/'+t.id),t.name,t.id,'building'),'funds',q,4),
+    namedOrg?'':orgHeading,
     searchSection('Outside money & lobbying',outside,r=>found(href('outside',{by:r.source,record:r.id}),fmtReported(r.name)+' · '+cash(r.amount),(r.recipient?fmtReported(r.recipient):r.quarter)+' · '+otherTypes[r.source]+' · '+date(r.date),'receipt'),'',q,6),
     searchSection('Recipients',payeeResults,t=>found(rlink(t),t.name,payeeIntro(t),'receipt'),'recipients',q,3),
     searchSection('Analysis',articles,s=>found(href('analysis/'+s.id),s.title,s.topic,'bars'),'',q,9),
-    searchSection('Wider network',former,m=>found(href('network/'+m.id),m.name,netSub(m),'users'),'network',q,4),
+    namedFormer?'':networkHeading,
+    searchSection('State recipients',stateResults,r=>found(href('analysis/states',{payer:r.payer,q:r.name,section:'entries'}),r.name,statePayers[r.payer]+' · '+wordCount(r.n,'entry','entries'),'receipt'),'',q,5),
     searchSection('Contribution records',filings,r=>found(href('ledger',{record:r.id}),cash(r.amount)+' · '+members.get(r.b).name,donorMap.get(r.donor).name+' · '+date(r.date),'receipt'),'ledger',q,3)
   ];
   const more=link('network','Search the wider network','textlink',{q});

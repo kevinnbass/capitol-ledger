@@ -62,3 +62,9 @@ tfoot{font-weight:620;background:#f1efe8}
   tfoot{display:table-row-group}
   table{margin:10pt 0}
 }
+
+.index-note{padding:1em 0;border-bottom:1px solid #d8d7d1;break-inside:avoid;overflow-wrap:anywhere}
+.index-note h3,.index-note p{margin:0}
+.index-note h3{font-weight:580;font-size:1.05rem}
+.index-note a{color:#17252d}
+.index-note p a{color:#a03920;font-size:.9em}

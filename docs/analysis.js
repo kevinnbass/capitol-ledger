@@ -28,7 +28,7 @@ const employerCsv=m=>({...personCsv(m),...Object.fromEntries(['employee','pac'].
 const windowNames={both:'Both windows',w1:'First month',w2:'Hearing week'};
 const postMetrics=['Posted on the subject','Posted criticism','Criticism among subject posters'];
 const postExport=()=>Object.entries(posts).flatMap(([id,v])=>v.estimates.map((r,k)=>({window:windowNames[id],outcome:postMetrics[k],gifts_with_outcome:r.cells[0],gifts_without_outcome:r.cells[1],no_gifts_with_outcome:r.cells[2],no_gifts_without_outcome:r.cells[3],odds_ratio:r.ratio,ci_low:r.lo,ci_high:r.hi,study_source:studyFile('expected/analysis_'+id+'/results_or.tsv',r.row)})));
-const storyDetails=[
+const storyDetails=[...studyDetails,
   ['parties','The party split','An almost even split hides a 40-member gap',
    `Democratic and Republican members are just ${cash(partyGap)} apart in employee contributions. The money reached many more Democrats.`,'Oct 2022 – Nov 2026'],
   ['concentration','Donor concentration',`${halfGroup===9?'Nine':halfGroup} donors account for half the employee money`,
@@ -93,7 +93,7 @@ function artSvg(id){
     overlap:()=>[[72,70,teal],[108,70,accent],[90,42,dark]].map(([a,b,c])=>`<g style="mix-blend-mode:multiply">${dot(a,b,33,c)}</g>`).join(''),
     refunds:()=>repeat(6,i=>rect(24,23+i*14,132,1,dark))+repeat(4,i=>dot(43+31*i,43+i*7,10,accent)+rect(37+31*i,42+i*7,12,2,paper))
   };
-  return `<svg viewBox="0 0 180 120" class="storyart" aria-hidden="true">${shapes[id]()}</svg>`;
+  return `<svg viewBox="0 0 180 120" class="storyart" aria-hidden="true">${shapes[id]?shapes[id]():coverArt(id,{rect,line,dot,repeat})}</svg>`;
 }
 function featureLink(story,full=false){
   const s=typeof story==='string'?storyMap.get(story):story;
@@ -103,7 +103,7 @@ function featureLink(story,full=false){
 function analysisPage(){
   setTitle('Analysis');
   return container(headline('Stories from the filings','Analysis','Explore the patterns behind the totals. Each story links to the members, records and methods used in the comparison.',[link('ledger','Explore the filings','btn primary')])+
-    `<div class="story-grid">${stories.map(s=>featureLink(s,true)).join('')}</div>`);
+    gallery());
 }
 const prose=(...para)=>`<div class="prose">${para.map(t=>`<p>${t}</p>`).join('')}</div>`;
 const subhead=title=>`<h2 class="story-heading">${esc(title)}</h2>`;
@@ -334,12 +334,12 @@ function identitiesStory(){
 function storyPage(s){
   if(!s)return missing('analysis','analysis');
   setTitle(s.title);
-  const views={parties:partyStory,concentration:donorStory,employers:employerStory,posts:postingStory,seats:seatsStory,identities:identitiesStory,joint:jointStory,'public-first':publicFirstStory,timing:timingStory,lobbying:lobbyingStory,overlap:overlapStory,refunds:refundsStory};
+  const views={...studyViews,parties:partyStory,concentration:donorStory,employers:employerStory,posts:postingStory,seats:seatsStory,identities:identitiesStory,joint:jointStory,'public-first':publicFirstStory,timing:timingStory,lobbying:lobbyingStory,overlap:overlapStory,refunds:refundsStory};
   const more=[1,2].map(n=>stories[(s.index+n)%stories.length]);
   return container(bread([['analysis','Analysis'],[null,s.topic]])+
     `<article class="story"><header><div>${stamp(s.topic)}<h1>${esc(s.title)}</h1><p class="lead">${esc(s.description)}</p>
     <div class="article-meta"><span>${esc(s.period)}</span>${shared('Copy story link')}</div></div>${artSvg(s.id)}</header>
-    <div class="article-body">${views[s.id]()}${note('The figures describe recorded financial and legislative activity. They do not establish access, a member’s motives or an effect on a vote. '+link('methodology','Read the methodology','textlink')+'.')}</div>
+    <div class="article-body">${views[s.id]()}${note('The records describe documented activity and connections. They do not establish a motive or an effect on a decision. '+link('methodology','Read the methodology','textlink')+'.')}</div>
     </article><section>${band('More analysis',link('analysis','All stories','textlink'))}<div class="more-stories">${more.map(s=>featureLink(s)).join('')}</div></section>`);
 }
 

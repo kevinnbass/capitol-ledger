@@ -241,7 +241,7 @@ function billPage(b){
   const index=new Map(b.backers.map(s=>[s.b,{title:titleName(s.role)+' · '+date(s.date)}]));
   return container(bread([['bills','Bills'],[null,b.bill]])+headline(b.bill+'  /  '+b.congress+'th Congress',b.title,
     'Introduced '+longDate(b.date)+' · '+wordCount(b.filings.length,'lobbying disclosure')+' in the study.',[external(billUrl(b),'Congress.gov','btn primary'),shared()])+comp+
-    band('Reports naming this bill')+reportLinks(b)+note(billCaution)+
+    billContext(b)+band('Reports naming this bill')+reportLinks(b)+note(billCaution)+
     band('Sponsorships and cosponsorships')+note(roleDesc)+
     filterbar([filter('Find a member'),fparty(),fstate()])+
     resultbar(arr.length,'of '+backers.length+' members',(hasFilters()?resetLink('bill/'+b.id):'')+resultOrder(memberSort)+exportButton('sponsors-'+b.id,arr,m=>({...membersCsv(m),bill:b.bill,role_and_date:index.get(m.id).title})))+
@@ -336,7 +336,7 @@ function wideMember(x){
   const toolbar=filterbar([filter('Find a donor, spender or filing'),select('by','Funding type',{'':'All sources',...networkTypes}),fyear(x.items),...(x.t3b?[select('side','Spending direction',dirOpts)]:[])]);
   return container(bread([['network','Wider network'],[null,x.name]])+headline(netSub(x),x.name,networkText,
     [x.main?link('member/'+x.main.key,'Main profile','btn primary'):'',shared()])+
-    band('Network contributions')+balances+
+    career(x,true)+band('Network contributions')+balances+
     band('Outside spending',caption('Reported by spending groups'))+spending+info(wideWarning)+
     band('Network records')+
     (x.searchRecord?note('The member index also includes a search record with no amount. It contributes no dollars. '+external(networkFile('hard_money.csv'),'Source table')+'.'):'')+
@@ -378,7 +378,7 @@ function fundPage(f){
   const rows=sorted(f.items,r=>r.date).map(r=>anchor(recordUrl(r),`<span><strong>${esc(fmtReported(r.name))}</strong><small>${date(r.date)} · ${r.source==='super'?'Individual contribution':'Nonprofit transfer'}</small></span><b>${cash(r.amount)}</b>`)).join('');
   return container(bread([['funds','Outside committees'],[null,f.id]])+
     headline('Outside committees  /  '+f.id,f.name,'Receipts in the study’s 2025–26 filings. This page covers the two sources below and excludes other fundraising by this committee.',[external(fecCommittee(f.id),'FEC profile','btn primary'),shared()])+
-    amounts+(f.nonprofit?info(outsideNotes.nonprofit):'')+
+    registration(f.id,f.items,true)+amounts+(f.nonprofit?info(outsideNotes.nonprofit):'')+
     band('Filed receipts',exportButton('receipts-'+f.id,f.items,otherCsv))+
     `<div class="line-list">${rows}</div>`+
     sourceLinks([link('outside','Other money','textlink'),storyLink('public-first','Why the source matters'),link('methodology','Coverage and limits','textlink')]));

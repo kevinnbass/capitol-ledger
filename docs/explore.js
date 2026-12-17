@@ -127,7 +127,7 @@ function panelPage(p){
     headline(p.chamber+'  /  '+p.kind+'  /  '+date(p.date),p.label,
     !p.read?'This side of the committee had no readable roster in the December study.':!v.length?'The roster lists names, but the study could not match them reliably to member records.':
     `These figures combine campaign and fundraising records for ${wordCount(v.length,'matched member')} on this panel. Some gifts may predate a member’s service here.`,[shared()])+
-    (p.label!==p.name?caption('Listed as '+esc(p.name)):'')+nav;
+    (p.label!==p.name?caption('Listed as '+esc(p.name)):'')+nav+panelContext(p);
   if(!p.read)return container(profile+info('No amount is reported for this roster. The other chamber and the April archive have separate membership lists.'));
   if(!v.length)return container(profile+info('The study did not match these names to member IDs. It reports no dollar estimate for this roster.')+band('As listed')+fieldList(p.seats.map(s=>[s.label,seatFlags[s.flag]])));
   const cta=channelTally(v.flatMap(m=>m.items),{sub:k=>`${nActive(v,k)} of ${v.length} members · ${pct(nActive(v,k),v.length)}`,to:k=>href('ledger',{panel:p.id,by:k})});
@@ -175,7 +175,7 @@ function recipientPage(t){
   const buttons=[shared(),...(!ld?[external(fecCommittee(t.id),'FEC profile','btn primary')]:[])];
   return container(bread([['recipients','Campaign recipients'],[null,ld?'Reported name':t.id]])+
     headline(payeeIntro(t),t.name,ld?'This payee appears by name in lobbyist disclosures. The study keeps the exact spelling separate from similar names and FEC IDs.':'These amounts cover member-linked records with this FEC committee ID. They represent only the contributions attributed in this study.',buttons)+
-    channelTally(t.items,{to:k=>href('ledger',{payee:t.id,by:k})})+
+    registration(t.id,t.items)+channelTally(t.items,{to:k=>href('ledger',{payee:t.id,by:k})})+
     (t.items.some(r=>r.evidence)?info('The payee, honoree and ultimate recipient can differ. This profile groups the payee text as filed. The amount reflects the study’s member allocation after matching campaign reports. '+storyLink('identities','See the matching rules')+'.'):'')+
     (t.names.length>1?details('Names in the disclosures',`<ul>${t.names.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`):'')+
     band('Linked members')+peopleLinks(t.people)+
@@ -214,7 +214,7 @@ function donorPage(d){
   const summary=stats([entry('Net amount',cash(d.amount),wordCount(d.items.length,'record'),d.channel),entry('Members reached',d.recipients,'With a positive balance'),entry('Reported payees',unique(list.map(x=>x.payee)).length,'Across the member roster')]);
   const split=vals.length>8;
   const recipientPanel=`<div class="compact-ranks ${kind}">${vals.map(({m,value,n})=>anchor(mlink(m),byline(m,38)+`<span class="chartbar"><i style="width:${width(value,vals[0].value)}"></i></span><b>${cash(value)}</b>`)).join('')}</div>`;
-  return container(head+summary+namesBox+band('Members in the records',caption(wordCount(vals.length,'member')))+
+  return container(head+summary+donorContext(d)+namesBox+band('Members in the records',caption(wordCount(vals.length,'member')))+
     (split?details('Show all members and amounts',recipientPanel):recipientPanel)+band('Contribution records')+giftTable(d.items,{path:'donor/'+d.id,file:d.id,channel:kind}));
 }
 function details(title,html,open=false){return `<details class="details" ${open?'open':''}><summary>${esc(title)}</summary><div>${html}</div></details>`;}
@@ -242,7 +242,7 @@ function memberPage(m){
   else if(view==='bills')html=memberBills(m);
   else if(view==='sources')html=memberSources(m);
   else if(view==='records')html=band('Contribution records')+(m.n?giftTable(m.items,{path:'member/'+m.key,extras,file:'member-'+m.key,member:m}):noMoney(m));
-  else html=memberSummary(m);
+  else html=career(m)+memberSummary(m);
   return container(main+html+
     `<aside class="endcap"><div>${stamp('Separate dataset')}<h3>Wider network history</h3>${caption('Earlier research covers a broader set of donors and outside spending. Its records overlap with this profile.')}</div>
     ${link('network/'+m.id,'Explore the network','btn subtle')}</aside>`);
