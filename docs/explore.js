@@ -71,7 +71,9 @@ function comparePage(){
     ${channelOrder.map(c=>line(fullChan[c],m=>anchor(mlink(m,{view:'records',by:c}),totalBar(m.totals[c],totals[c],c)+caption(standing(m,people,c)?'Rank '+standing(m,people,c)+' of '+people.length:'No positive balance')))).join('')}
     ${line('Number of financial records',m=>anchor(mlink(m,{view:'records'}),count(m.n),'textlink'))}
     ${line('Committee assignments · Dec 7',m=>anchor(mlink(m,{view:'panels'}),String(panelsFor(m).length),'textlink'))}
-    ${line('Bills named in lobbying reports',m=>anchor(mlink(m,{view:'bills'}),String(m.bills.length),'textlink'))}</div>`+sourceNote():empty('Choose a member'))+
+    ${line('Bills named in lobbying reports',m=>anchor(mlink(m,{view:'bills'}),String(m.bills.length),'textlink'))}
+    ${line('AI and chip export bills since 2013',m=>anchor(mlink(m,{view:'bills'}),String(m.laws.length),'textlink'))}
+    ${line('Statements about Anthropic',m=>anchor(mlink(m,{view:'public'}),String(m.statements.length),'textlink'))}</div>`+sourceNote():empty('Choose a member'))+
     (active.filter(Boolean).length!==chosen.length?info('Each person appears once. Choose a different name in the repeated field to add a comparison.'):''));
 }
 
@@ -220,7 +222,7 @@ function donorPage(d){
 function details(title,html,open=false){return `<details class="details" ${open?'open':''}><summary>${esc(title)}</summary><div>${html}</div></details>`;}
 function fieldList(items){return `<dl class="fields">${items.filter(([k,v])=>v!==null&&v!==undefined&&v!=='').map(([name,value,raw])=>`<div><dt>${esc(name)}</dt><dd>${raw?value:esc(value)}</dd></div>`).join('')}</dl>`;}
 
-const contributionViews={summary:'Overview',records:'Contributions',panels:'Committees',bills:'Bills & lobbying',sources:'Sources'};
+const contributionViews={summary:'Overview',records:'Contributions',panels:'Committees',bills:'Bills & lobbying',public:'Statements & staff',sources:'Sources'};
 const memberNav=(m,selected)=>`<nav class="tabs subnav" aria-label="Profile sections">${Object.entries(contributionViews).map(([key,title])=>activeLink('member/'+m.key,title,key===selected,key==='summary'?{}:{view:key})).join('')}</nav>`;
 function memberPage(m){
   if(!m)return missing('member','members');
@@ -240,6 +242,7 @@ function memberPage(m){
   let html;
   if(view==='panels')html=memberPanels(m);
   else if(view==='bills')html=memberBills(m);
+  else if(view==='public')html=memberPublic(m);
   else if(view==='sources')html=memberSources(m);
   else if(view==='records')html=band('Contribution records')+(m.n?giftTable(m.items,{path:'member/'+m.key,extras,file:'member-'+m.key,member:m}):noMoney(m));
   else html=career(m)+memberSummary(m);
@@ -295,10 +298,10 @@ function memberPanels(m){
     info('The two snapshots have different coverage. A missing entry alone does not establish a departure. '+link('committees','Browse committees','textlink')+'.');
 }
 function memberBills(m){
-  return band('Bills and lobbying reports',link('bills','All named bills','textlink'))+
+  return band('Bills and lobbying reports',link('bills','All named bills','textlink',{topic:'named'}))+
     note('This list matches sponsorship and cosponsorship to numbered bills that appeared in lobbying reports for Anthropic. The reports do not establish a position on a bill or contact with a particular member.')+
-    (m.bills.length?billLinks(sorted(m.bills,x=>x.date).reverse(),true):empty('No sponsorship matches here','The research covers numbered bills in the selected filings.'))+
-    eventTimeline(m);
+    (m.bills.length?billLinks(sorted(m.bills,x=>x.date).reverse(),true):note('This member did not sponsor or cosponsor any of the '+bills.length+' bills named in those reports.'))+
+    memberLaws(m)+eventTimeline(m);
 }
 function billLinks(items,full=false){
   if(!items.length)return '';
@@ -321,6 +324,11 @@ function timelineItems(m){
     const f=reports[id];
     events.push({date:f.posted,type:'policy',mark:'square',url:ldaForm(id),outside:true,label:'Lobbying report · '+nums.join(', '),sub:f.quarter+' · '+f.registrant});
   }
+  const listed=new Set(m.bills.map(x=>x.bill.id));
+  for(const {law:b,role,date:s} of m.laws)if(role==='sponsor'&&!listed.has(b.id))
+    events.push({date:s,type:'policy',mark:'diamond',url:href('bill/'+b.id),label:'Sponsor · '+b.bill,sub:clip(b.title,140)});
+  for(const s of m.statements)
+    events.push({date:s.date,type:'statement',mark:'quote',url:s.url,outside:true,label:'On Anthropic · '+saidIn[s.kind],sub:clip(s.quote,140)});
   return sorted(events,x=>x.date);
 }
 function eventTimeline(m){
@@ -331,8 +339,8 @@ function eventTimeline(m){
   const at=s=>100*(Date.parse(s)-start)/duration;
   const spacing=small?6:2.7;
   const ticks=[2023,2024,2025,2026].map(y=>`<span style="left:${at(y+'-01-01')}%">${y}</span>`).join('');
-  const rows=[...channelOrder,'policy'].map(k=>{
-    const marks=events.filter(o=>o.type===k);
+  const rows=[...channelOrder,'policy','statement'].map(k=>{
+    const marks=events.filter(o=>o.type===k&&Date.parse(o.date)>=start);
     if(!marks.length)return '';
     const lanes=[];
     const dots=marks.map(e=>{
@@ -343,13 +351,13 @@ function eventTimeline(m){
       const label=date(e.date)+' · '+e.label;
       return `<a href="${esc(e.url)}" style="left:${x}%;bottom:${index*19+4}px" class="time-dot ${e.type} ${e.mark}" ${e.outside?'target="_blank" rel="noopener"':''} aria-label="${esc(label)}" title="${esc(label)}"><i></i><span class="tooltip ${x>75?'tr':x<25?'tl':''}">${esc(label)}</span></a>`;
     }).join('');
-    return `<div class="time-row"><span>${chan[k]||'Legislation'}</span><div style="height:${lanes.length*19+11}px">${dots}</div></div>`;
+    return `<div class="time-row"><span>${chan[k]||{policy:'Legislation',statement:'Statements'}[k]}</span><div style="height:${lanes.length*19+11}px">${dots}</div></div>`;
   }).join('');
-  const legend={dot:'Contribution',ring:'Joint share or gift',minus:'Refund or void',diamond:'Bill sponsorship',square:'Report filed'};
-  return `<section class="timeline">${band('Timeline',caption('Oct 2022 – Nov 2026'))}
-    <div class="time-chart"><div class="ticks">${ticks}</div>${rows}</div>
+  const legend={dot:'Contribution',ring:'Joint share or gift',minus:'Refund or void',diamond:'Bill sponsorship',square:'Report filed',quote:'Statement on Anthropic'};
+  return `<section class="timeline">${band('Timeline',caption('Oct 2022 – Dec 2026'))}
+    ${rows?`<div class="time-chart"><div class="ticks">${ticks}</div>${rows}</div>`:''}
     <div class="legend">${Object.entries(legend).filter(([k])=>events.some(e=>e.mark===k)).map(([k,t])=>`<span class="${k}"><i></i>${t}</span>`).join('')}</div>
-    ${note('Select a mark to see the source. Each mark represents one entry. Bill dates cover sponsorships and cosponsorships. Reports are placed on their filing date. Dates alone cannot show why someone gave.')}
+    ${note('Select a mark to see the source. Each mark represents one entry. Bill marks cover the bills named in lobbying reports and the AI and chip export bills this member sponsored. Reports are placed on their filing date. Earlier entries are in the list below. Dates alone cannot show why someone gave.')}
     ${details('Read all '+events.length+' dated entries',`<div class="events">${events.map(e=>`<a href="${esc(e.url)}" ${e.outside?'target="_blank" rel="noopener"':''}><time>${date(e.date)}</time><span><strong>${esc(e.label)}</strong><small>${esc(e.sub)}</small></span>${icon(e.outside?'external':'next',15)}</a>`).join('')}</div>`)}
     </section>`;
 }

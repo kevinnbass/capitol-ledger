@@ -7,14 +7,19 @@ Search for a member of Congress by name, state or district. Open a contribution 
 | Explore | What you can do |
 | --- | --- |
 | [Members](https://kevinnbass.github.io/capitol-ledger/#/members) | Compare profiles and follow contributions to campaign committees. |
+| [Bills](https://kevinnbass.github.io/capitol-ledger/#/bills) | Find AI and chip export bills since 2013, with sponsors, dates and status. |
+| [Statements and staff](https://kevinnbass.github.io/capitol-ledger/#/statements) | Read what members have said about Anthropic. See staff moves and three privately funded trips. |
 | [Organizations](https://kevinnbass.github.io/capitol-ledger/#/organizations) | Follow the records for 140 companies, nonprofits, public agencies, research groups and other organizations. |
 | [Committees](https://kevinnbass.github.io/capitol-ledger/#/committees) | See who serves on a panel and inspect the records behind its totals. |
 | [Analysis](https://kevinnbass.github.io/capitol-ledger/#/analysis) | Explore how the picture changes by party, donor and fundraising channel. |
 | [Records](https://kevinnbass.github.io/capitol-ledger/#/ledger) | Filter individual entries and trace refunds and adjustments. |
-| [Download data](https://kevinnbass.github.io/capitol-ledger/#/data) | Get 50 CSV tables, their field guide and a printable directory. |
+| [Download data](https://kevinnbass.github.io/capitol-ledger/#/data) | Get 55 CSV tables, their field guide and a printable directory. |
 
 ## New in the December 17, 2026 edition
 
+- Search [601 bills](https://kevinnbass.github.io/capitol-ledger/#/bills). The list has 570 whose titles name AI or a use of it, such as deepfakes or chatbots, 22 on chip exports and the 41 named in lobbying reports for Anthropic. Some belong to more than one group. It comes from the government's own status files for every bill since 2013.
+- Read [148 statements](https://kevinnbass.github.io/capitol-ledger/#/statements) by 77 members about Anthropic, its models or its chief executive. Each one quotes and links to the original.
+- See [who worked for a member](https://kevinnbass.github.io/capitol-ledger/#/staff) before lobbying for Anthropic, and the [travel forms](https://kevinnbass.github.io/capitol-ledger/#/travel) for three trips whose sponsors include groups in the funding records.
 - Compare the [Senate Banking hearing](https://kevinnbass.github.io/capitol-ledger/#/analysis/hearing) with the rest of the Senate. See which people the webcast captions identify and how refunds change the totals.
 - [Trace nine chip bills](https://kevinnbass.github.io/capitol-ledger/#/analysis/chips) into a defense proposal and read [what lobbyists reported](https://kevinnbass.github.io/capitol-ledger/#/analysis/frontier) about the FRONTIER Act.
 - Compare [state campaigns](https://kevinnbass.github.io/capitol-ledger/#/analysis/states), inspect [the 15 signatures on the Nvidia letter](https://kevinnbass.github.io/capitol-ledger/#/analysis/letter) or explore [the AI evaluation field](https://kevinnbass.github.io/capitol-ledger/#/analysis/evaluators).

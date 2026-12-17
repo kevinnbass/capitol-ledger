@@ -33,7 +33,7 @@ const ldaView=url=>{
   const re=url?.match(/\/(filings|contributions)\/([a-f0-9-]{36})/i);
   return re?ldaForm(re[2],re[1].slice(0,-1)):url;
 };
-const billUrl=b=>'https://www.congress.gov/bill/'+b.congress+'th-congress/'+(b.bill.startsWith('S.')?'senate':'house')+'-bill/'+b.bill.match(/\d+/)[0];
+const billUrl=b=>{const [congress,type,number]=billParts(b.id);return 'https://www.congress.gov/bill/'+congress+'th-congress/'+billTypes[type][1]+'/'+number;};
 const fmtReported=str=>str&&str===str.toUpperCase()?titleName(str):str;
 const sourceTable=r=>sourcePaths[r.source]?studyFile(sourcePaths[r.source],r.row):fectable[r.channel]?networkFile(fectable[r.channel]):'';
 const primaryFiling=r=>r.source==='expense'?ldaForm(r.uid):r.file&&(r.filer||r.cid)?fecPdf(r.filer||r.cid,r.file):ldaView(r.url)||'';
@@ -231,42 +231,6 @@ function reportLinks(b){
 const billCsv=b=>({congress:b.congress,bill:b.bill,title:b.title,introduced:b.date,congress_url:billUrl(b),related_bill:b.companion,title_match:b.titleMatch,matched_sponsors:b.backers.length,reports:b.filings.length,report_links:b.filings.map(id=>ldaForm(id)).join(' | ')});
 const billCaution='A numbered bill in a lobbying disclosure identifies a subject of lobbying. It does not say how a lobbyist wanted a member to vote or document contact with that member.';
 const roleDesc='Only sponsors and cosponsors matched to the November member roster appear here. Congress.gov lists the full history.';
-function billPage(b){
-  if(!b)return missing('bill','bills');
-  setTitle(b.bill+' · '+b.title);
-  const sibling=b.companion?bills.find(x=>x.bill===b.companion&&x.congress===b.congress):null;
-  const comp=sibling?info(`${b.titleMatch?'The study matched a companion bill':'The study pairs this with a bill under a different title'} · ${link('bill/'+sibling.id,sibling.bill+' — '+sibling.title,'textlink')}.`):'';
-  const backers=b.backers.map(r=>members.get(r.b));
-  const arr=sortMembers(backers.filter(m=>personMatches(m,query.q)&&memberFilter(m)),channel());
-  const index=new Map(b.backers.map(s=>[s.b,{title:titleName(s.role)+' · '+date(s.date)}]));
-  return container(bread([['bills','Bills'],[null,b.bill]])+headline(b.bill+'  /  '+b.congress+'th Congress',b.title,
-    'Introduced '+longDate(b.date)+' · '+wordCount(b.filings.length,'lobbying disclosure')+' in the study.',[external(billUrl(b),'Congress.gov','btn primary'),shared()])+comp+
-    billContext(b)+band('Reports naming this bill')+reportLinks(b)+note(billCaution)+
-    band('Sponsorships and cosponsorships')+note(roleDesc)+
-    filterbar([filter('Find a member'),fparty(),fstate()])+
-    resultbar(arr.length,'of '+backers.length+' members',(hasFilters()?resetLink('bill/'+b.id):'')+resultOrder(memberSort)+exportButton('sponsors-'+b.id,arr,m=>({...membersCsv(m),bill:b.bill,role_and_date:index.get(m.id).title})))+
-    memberList(arr,{seats:index,path:'bill/'+b.id,per:50})+sourceNote());
-}
-function billsPage(){
-  setTitle('Bills and lobbying');
-  const opts={newest:'Newest bill',sponsors:'Most members',reports:'Most reports',name:'Bill number'};
-  const rows=bills.filter(b=>(!query.congress||b.congress===query.congress)&&
-    (!query.side||(query.side==='senate'?b.bill.startsWith('S.'):b.bill.startsWith('H.')))&&
-    (billMatches(b,query.q)||b.backers.some(r=>personMatches(members.get(r.b),query.q))||
-     b.filings.some(id=>matches(norm(reports[id].registrant),query.q))));
-  const arr=sortList(rows,'newest',{newest:b=>Date.parse(b.date),sponsors:b=>b.backers.length,reports:b=>b.filings.length});
-  if(query.sort==='name')arr.sort((a,b)=>sortText(a.bill,b.bill));
-  const pag=pagination(arr.length);
-  const head=th('Bill','namecol')+th('Introduced','datecol')+th('Members','moneycol')+th('Reports','moneycol');
-  const body=pag.take(arr).map(b=>`<tr ${rowLink(href('bill/'+b.id))}><th scope="row">${anchor(href('bill/'+b.id),`<small>${esc(b.bill)} · ${b.congress}th</small><strong>${esc(b.title)}</strong>`,'table-name')}</th>
-    <td data-label="Introduced" class="datecol">${date(b.date)}</td><td data-label="Members" class="moneycol">${b.backers.length}</td><td data-label="Reports" class="moneycol">${b.filings.length}</td></tr>`).join('');
-  return container(headline('Legislation  /  118th & 119th Congress','Bills and lobbying',
-    `Find the ${bills.length} numbered bills in the study’s lobbying disclosures for Anthropic. Open a bill for sponsorship dates, member profiles and original reports.`,[link('analysis/lobbying','Read the analysis','btn primary'),shared()])+
-    filterbar([filter('Bill, member or lobbying firm'),select('congress','Congress',{'':'Both Congresses','119':'119th','118':'118th'}),select('side','Chamber',{'':'Both chambers',senate:'Senate',house:'House'})])+
-    resultbar(arr.length,'bills',(hasFilters(['congress','side','q'])?resetLink():'')+resultOrder(opts,'newest')+exportButton('bills',arr,billCsv))+
-    (arr.length?table(head,body,'directory bills-table')+pag.html:noResults())+note(roleDesc)+info(billCaution));
-}
-
 let wide=null,widePromise=null;
 const networkText='This separate study includes Anthropic, its funders, AI safety funders and organizations they support, along with officers, PACs and lobbyists. Its records overlap with the main profiles.';
 const wideWarning='Outside spending covers campaign activity by groups that received network funds, starting with the first such contribution. The records cannot trace those dollars to individual ads. These amounts are neither gifts to candidates nor amounts attributed to Anthropic.';

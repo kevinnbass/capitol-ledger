@@ -68,3 +68,6 @@ tfoot{font-weight:620;background:#f1efe8}
 .index-note h3{font-weight:580;font-size:1.05rem}
 .index-note a{color:#17252d}
 .index-note p a{color:#a03920;font-size:.9em}
+.index-note blockquote{margin:.35em 0;font:1.12rem/1.5 Newsreader,Georgia,serif;max-width:70ch}
+@media screen and (min-width:676px),print{.text-cells th:first-child{width:52%}}
+.text-cells td,.text-cells thead th:not(:first-child){text-align:left;white-space:normal;overflow-wrap:anywhere}

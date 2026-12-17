@@ -63,6 +63,7 @@ const directoryURL=()=>window.ledgerDirectory?.()||'./directory.html';
 const {people,gifts,sources,other}=data.main;
 const {panels}=data;
 const {bills,reports}=data.policy;
+const {statements,staff,trips,laws:billFile}=data.ties;
 const members=indexBy(people), committees=indexBy(panels), legislation=indexBy(bills);
 const recordIndex=indexBy([...gifts,...other]);
 const groups=groupBy(gifts,'channel'), byPerson=groupBy(gifts,'b');
@@ -94,10 +95,35 @@ function searchPerson(m){
     m.chamber==='House'?m.state+(+s)+' '+m.state+' '+(+s)+' '+place+' '+(+s)+' '+m.state+s+' representative':'senator'].join(' '));
 }
 for(const m of people){
-  Object.assign(m,makeSummary(byPerson.get(m.id)||[]),{panels:[],bills:[],search:searchPerson(m)});
+  Object.assign(m,makeSummary(byPerson.get(m.id)||[]),{panels:[],bills:[],laws:[],search:searchPerson(m)});
+}
+for(const [key,rows] of Object.entries({statements,staff,trips})){
+  const found=groupBy(rows,'b');
+  for(const m of people)m[key]=found.get(m.id)||[];
 }
 const decPeople=people.filter(p=>!['resigned','offRoster'].includes(p.dec));
 const decByChamber=groupBy(decPeople,p=>p.dec||p.chamber);
+// 'bills' are the 41 numbered bills in lobbying reports. 'laws' is the wider list that contains them.
+// Sponsors come from the official status files in both, so every page counts the same people.
+const billTypes={hr:['H.R.','house-bill'],s:['S.','senate-bill'],hres:['H.Res.','house-resolution'],sres:['S.Res.','senate-resolution'],
+  hjres:['H.J.Res.','house-joint-resolution'],sjres:['S.J.Res.','senate-joint-resolution'],
+  hconres:['H.Con.Res.','house-concurrent-resolution'],sconres:['S.Con.Res.','senate-concurrent-resolution']};
+const billParts=id=>id.match(/^(\d+)-([a-z]+)(\d+)$/).slice(1);
+const laws=billFile.bills.slice().sort((a,b)=>a.introduced===b.introduced?sortText(b.id,a.id):a.introduced<b.introduced?1:-1);
+const lawMap=indexBy(laws);
+const personOnBill=id=>members.get(id)||{id,former:true,...billFile.others[id]};
+for(const b of laws){
+  const [congress,type,number]=billParts(b.id), study=legislation.get(b.id);
+  Object.assign(b,{congress,bill:billTypes[type][0]+' '+number,side:type[0]==='s'?'senate':'house',study});
+  b.backers=[{b:b.sponsor,role:'sponsor',date:b.introduced},...b.cosponsors.map(([id,date])=>({b:id,role:'cosponsor',date}))];
+  if(study){
+    if(study.title!==b.title)b.also=b.title;
+    b.title=study.title;
+    study.backers=b.backers.filter(r=>members.has(r.b));
+  }
+  if(b.ai||b.chip)for(const {b:id,role,date} of b.backers)members.get(id)?.laws.push({law:b,role,date});
+  b.search=norm([b.title,b.also,b.official,b.bill,b.id,b.congress,b.bill.replace(/[. ]/g,''),personOnBill(b.sponsor).name].join(' '));
+}
 for(const t of bills){
   for(const backer of t.backers)members.get(backer.b).bills.push({bill:t,...backer});
   t.search=norm([t.title,t.bill,t.id,t.congress,t.bill.replace(/[. ]/g,'')].join(' '));
@@ -316,17 +342,19 @@ function districtQuery(s){
   const id=seat.startsWith('s')?seat.toUpperCase():seat==='al'||seat==='at large'?'00':seat.padStart(2,'0');
   return {state:st,seat:seat?st+'-'+id:''};
 }
+// 'H.R. 6875', 'hr6875' and 'H.Con.Res. 116' name a bill, never a person.
+const billCode=s=>norm(s).replace(/ /g,'').match(/^(hr|s|hres|sres|hjres|sjres|hconres|sconres)\d+$/)?.[0]||'';
 function personMatches(m,s){
   if(!s)return true;
   const seat=districtQuery(s);
   if(seat)return seat.seat?m.seat===seat.seat:m.state===seat.state;
-  if(/^(hr|s)\s*\d+$/i.test(norm(s)))return false;
+  if(billCode(s))return false;
   if(/^([A-Z]\d{6}|[HS]\d[A-Z]{2}\d{5}|C\d{8})$/i.test(s))return [m.id,m.candidate,m.principal].filter(Boolean).some(x=>x.split(';').includes(s.toUpperCase()));
   return matches(m.search,s);
 }
 function billMatches(b,s){
-  const id=norm(s).replace(/ /g,'');
-  if(/^(hr|s)\d+$/.test(id))return b.id.split('-')[1]===id;
+  const id=billCode(s);
+  if(id)return b.id.split('-')[1]===id;
   return matches(b.search,s);
 }
 function memberFilter(m,{inPanel=false}={}){

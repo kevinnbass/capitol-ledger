@@ -53,6 +53,7 @@ function profileRoles(m){
     const sponsors=m.bills.filter(x=>x.role==='sponsor'&&!bill.some(v=>v.id===x.bill.id));
     for(const x of sponsors.slice(0,2))item('bill/'+x.bill.id,x.bill.bill+' · Sponsor',x.bill.title);
   }
+  if(m.key)list.push(...publicRoles(m));
   return list.length?`<div class="related-work">${stamp('In the record')}${list.join('')}</div>`:'';
 }
 function seatName(t){
@@ -283,9 +284,11 @@ function orgPage(o){
   const docs=[];
   if(id==='anthropic'){
     body+=band('Three lines in Congress')+channelTally(gifts,{to:k=>href('ledger',{by:k})})+note('Personal gifts, PAC disbursements and lobbyist contributions have different sources. Employee and lobbyist giving cannot be treated as corporate spending.')+
-      links([link('bills','Bills in the reports','textlink'),link('donors','Explore the donors','textlink'),link('outside','Beyond Congress','textlink')]);
+      links([link('donors','Explore the donors','textlink'),link('outside','Beyond Congress','textlink')]);
     docs.push(external(studyRoot+'/tree/'+sources.study,'Contribution study'));
   }
+  body+=publicOrg(id);
+  if(publicDocs[id])docs.push(...publicDocs[id]());
   if(id==='anthropac')body+=registration('C00946111')+links([link('donor/anthropac','All congressional disbursements','textlink')]);
   if(id==='public-first')body+=registration('C00930503')+links([link('fund/C00930503','Receipts in the study','textlink')]);
   if(id==='public-first-action'||id==='ari'){

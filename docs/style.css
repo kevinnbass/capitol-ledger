@@ -255,9 +255,6 @@ td.chambercol,td.reachcol,.datecol{font-size:14px;color:var(--muted)}
 .unavailable{font-size:14px;color:var(--muted);text-align:right}
 .wide-grid .namecol{width:29%}
 .wide-grid .moneycol{width:17.75%}
-.bills-table .namecol{width:58%}
-.bills-table .table-name strong{font-size:17px}
-.bills-table .table-name small{color:var(--accent)}
 .records td,.records th{padding-block:17px}
 .records .reported{width:28%;font-size:14px}
 .record-member{width:20%}
@@ -265,6 +262,37 @@ td.chambercol,td.reachcol,.datecol{font-size:14px;color:var(--muted)}
 .records small{margin-top:3px}
 .records .channel{font-size:13px;color:var(--muted)}
 .records .channel:before{width:7px;height:7px;flex-basis:7px}
+.laws-table .namecol{width:44%}
+.laws-table .table-name strong{font-size:17px;line-height:1.38}
+.laws-table .table-name small{color:var(--accent)}
+.laws-table .sponsor,.laws-table .status{font-size:14px}
+.laws-table .sponsor{width:19%}
+.laws-table .status{width:17%}
+.congress-bars{--tall:140px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(8px,3vw,36px);margin:0 0 16px}
+.congress-bars a{display:flex;flex-direction:column;justify-content:flex-end;text-align:center;font-variant-numeric:tabular-nums}
+.congress-bars b{font:540 24px/1.2 var(--serif)}
+.congress-bars i{display:block;flex:none;height:calc(var(--tall)*var(--part));background:var(--orange);opacity:.85;margin-top:4px}
+.congress-bars span{font-size:14px;color:var(--body);border-top:1px solid #9ca49f;padding-top:6px}
+.congress-bars a:hover i{opacity:1}
+.congress-bars a:hover :is(b,span){color:var(--accent)}
+.line-list,.statements{scroll-margin-top:20px}
+:is(.note,.caption)+.line-list,.note+.table-wrap,.note+.linkset{margin-top:14px}
+.context-block .prose{margin-inline:0}
+.profile-copy .textlink{font-size:inherit}
+.plain-line{display:flex;border-bottom:1px solid var(--line);padding:17px 0}
+.statements{border-top:1px solid var(--ink)}
+.statements article{display:grid;grid-template-columns:minmax(200px,25%) minmax(0,1fr);gap:5%;padding:25px 0 27px;border-bottom:1px solid var(--line);align-items:start}
+.statements.own article{grid-template-columns:minmax(0,1fr)}
+.statements blockquote{margin:7px 0 10px;font:440 22px/1.42 var(--serif);letter-spacing:-.012em;color:var(--ink);max-width:40em;overflow-wrap:anywhere;text-wrap:pretty}
+.statements .caption+.external{margin-top:6px}
+.statements .person-link:hover strong{color:var(--accent)}
+.staff-group+.staff-group{margin-top:48px}
+.staff-group .note{margin:10px 0 16px;max-width:850px}
+.staff-grid td{font-size:15px}
+.staff-grid .namecol{width:29%}
+.staff-grid .stated{width:35%;color:var(--body)}
+.staff-grid.single .stated{width:50%}
+.travel-grid th[scope=row]{width:42%}
 .record-stat{border-block:1px solid var(--line);padding:24px 0}
 .record-stat h2{margin-top:10px}
 .record-stat .note{margin:6px 0}
@@ -378,6 +406,8 @@ td.chambercol,td.reachcol,.datecol{font-size:14px;color:var(--muted)}
 .ring i{border:2px solid var(--col);background:var(--paper)}
 .minus i{position:relative}
 .minus i:after{content:"";position:absolute;top:5px;left:2px;right:2px;height:2px;background:var(--paper)}
+.statement{--col:#655382}
+.quote i{border-radius:0;width:13px;height:12px;background:#655382;clip-path:polygon(50% 0,100% 100%,0 100%)}
 .diamond i{border-radius:0;transform:rotate(45deg);width:10px;height:10px;background:#80633e}
 .square i{border-radius:1px;width:11px;height:11px}
 .time-dot:hover,.time-dot:focus-visible{outline:2px solid var(--col);outline-offset:1px;z-index:2}
@@ -816,8 +846,17 @@ dialog::backdrop{background:rgb(13 26 34 / .46)}
   .directory .unavailable{grid-column:1/-1;text-align:left}
   .donors-grid tbody tr,.wide-grid tbody tr{grid-template-columns:1fr 1fr}
   .wide-grid tbody td.moneycol,.donors-grid tbody td.moneycol{font-size:15px}
-  .bills-table .datecol{font-size:14px;white-space:normal}
-  .bills-table tbody tr{grid-template-columns:1.45fr 1fr 1fr}
+  .laws-table tbody tr,.staff-grid tbody tr,.travel-grid tbody tr{grid-template-columns:1fr 1fr;align-items:start}
+  .laws-table .datecol,.travel-grid .datecol{font-size:14px;white-space:normal;color:var(--ink)}
+  .laws-table .status,.laws-table .sponsor,.staff-grid td{font-size:14px}
+  .staff-grid .stated{grid-column:1/-1}
+  .staff-grid:not(.single) td[data-label=Source]{grid-area:2/2}
+  .congress-bars{--tall:105px;gap:9px}
+  .congress-bars b{font-size:20px}
+  .congress-bars span{font-size:12.5px;letter-spacing:-.02em}
+  .plain-line{padding:14px 0;font-size:15px}
+  .statements article{grid-template-columns:minmax(0,1fr);gap:13px;padding:19px 0 21px}
+  .statements blockquote{font-size:19px;line-height:1.45}
   .records tbody tr{display:grid;grid-template-columns:1fr auto;gap:6px 12px;padding:17px 0 16px;align-items:start}
   .records tbody td,.records tbody th{padding:0}
   .records .datecol{grid-column:1/-1;grid-row:1;font-size:13px}

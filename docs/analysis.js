@@ -269,7 +269,7 @@ function lobbyingStory(){
     prose(`A separate review of in-house and outside lobbying reports from 2023 through 2026 links ${bills.length} numbered bills to ${all.length} reports. ${namedBillPeople.length} members on the November roster sponsored or cosponsored at least one. The same bill can appear in several filings.`,
       `${link('bill/'+most.id,most.bill+', the '+most.title,'textlink')}, appears in ${most.filings.length} reports and has ${most.backers.length} matched sponsors and cosponsors. The reports do not allocate lobbying expense to individual bills.`)+
     articleView('Which bills appear most often?',rankRows(ranked,{c:'lobbyist'}),'Reports count distinct filing identifiers per bill. The member view counts sponsors and cosponsors in the November roster. '+billCaution,select('metric','Rank bills by',metrics,metric))+
-    sourceLinks([link('bills','All numbered bills','textlink'),link('outside','Expense reports','textlink',{by:'expense'}),link('ledger','Lobbyists’ personal gifts','textlink',{by:'lobbyist'})]);
+    sourceLinks([link('bills','All numbered bills','textlink',{topic:'named'}),link('outside','Expense reports','textlink',{by:'expense'}),link('ledger','Lobbyists’ personal gifts','textlink',{by:'lobbyist'})]);
 }
 function overlapStory(){
   const labels={'employee-pac-lobbyist':'All three','employee-lobbyist':'Employees + lobbyists','employee-pac':'Employees + PAC','pac-lobbyist':'PAC + lobbyists',employee:'Employees only',pac:'PAC only',lobbyist:'Lobbyists only',none:'No positive balance'};
