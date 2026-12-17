@@ -1,15 +1,15 @@
 'use strict';
 const brand=()=>`<a class="brand" href="#/" aria-label="Capitol Ledger home"><img width="34" height="34" src="${localAsset('mark.svg')}" alt=""><span>Capitol Ledger</span></a>`;
-const navigation=[['','Overview',['']],['members','Members',['members','member','compare']],['committees','Committees',['committees','committee','recipient','recipients','fund','funds']],['bills','Bills',['bills','bill']],['organizations','Organizations',['organization','organizations']],['analysis','Analysis',['analysis']],['methodology','Methodology',['methodology']]];
+const navigation=[['members','Members',['members','member','compare']],['committees','Committees',['committees','committee','recipient','recipients','fund','funds']],['bills','Bills',['bills','bill']],['government','Government',['government']],['organizations','Organizations',['organization','organizations']],['analysis','Analysis',['analysis']],['methodology','Methodology',['methodology']]];
 const recordLinks=[['ledger','Contribution records'],['donors','Donors'],['recipients','Campaign recipients'],['funds','Outside committees'],['outside','Other money'],['network','Wider network'],['statements','Statements & staff']];
 function siteHeader(){
   const records=[...recordLinks,['compare','Compare members']];
   const menu=items=>items.map(([key,title])=>activeLink(key,title,key===page)).join('');
   const entry=([target,label,pages])=>activeLink(target,label,pages.includes(page));
   return `<div class="wrap nav-wrap">${brand()}<nav aria-label="Main navigation" id="topnav">
-  ${navigation.slice(0,4).map(entry).join('')}
-  <details class="nav-records ${['ledger','donors','donor','network','outside','statements','staff','travel'].includes(page)?'current':''}"><summary>Records${icon('down',14)}</summary><div>${menu(records)}</div></details>
-  ${navigation.slice(4).map(entry).join('')}<div class="phone-links">${menu([...records,['data','Download data']])}</div></nav>
+  ${navigation.slice(0,3).map(entry).join('')}
+  <details class="nav-records ${['ledger','donors','donor','network','outside','statements','letters','staff','travel'].includes(page)?'current':''}"><summary>Records${icon('down',14)}</summary><div>${menu(records)}</div></details>
+  ${navigation.slice(3).map(entry).join('')}<div class="phone-links">${menu([...records,['data','Download data']])}</div></nav>
   <div class="nav-actions"><button class="icon-btn" title="Search (/)" aria-label="Search all records" data-action="search">${icon('search',21)}</button>
   ${anchor(href('data'),icon('download',17)+'Download data','btn primary')}
   <button class="icon-btn menu-btn" aria-label="Toggle menu" aria-controls="topnav" aria-expanded="false" data-action="menu">${icon('menu',23)}</button></div></div>`;
@@ -18,7 +18,7 @@ function siteFooter(){
   const column=(name,items)=>`<div class="footer-col">${stamp(name)}${items.map(([key,label])=>link(key,label)).join('')}</div>`;
   return `<div class="wrap"><div class="footer-main"><div>${brand()}<p>Independent research on campaign finance, lobbying and the U.S. Congress.</p>
     <p>119th Congress · 2026 edition</p></div>
-    ${column('Explore',[['members','Members of Congress'],['committees','Committees'],['bills','AI bills'],['organizations','Organizations'],['compare','Compare members'],['analysis','Analysis']])}
+    ${column('Explore',[['members','Members of Congress'],['committees','Committees'],['bills','AI bills'],['government','Government'],['organizations','Organizations'],['compare','Compare members'],['analysis','Analysis']])}
     ${column('Records',recordLinks)}
     <div class="footer-col">${stamp('Research')+link('methodology','Methodology')+link('data','Sources & downloads')+external(directoryURL(),'Printable directory')}</div></div>
     <div class="footer-note"><span>Built from public disclosures. A contribution alone cannot establish influence.</span><button class="textlink" data-action="top">Back to top</button></div></div>`;
@@ -126,6 +126,7 @@ function methodsPage(){
     note('The dates on the overview span all three series. Amounts there are rounded. Open any figure for the underlying dollars and cents. Monthly miniatures cover Jan–Nov 2026. The semicircle uses one dot per member.')],
     ...atlasMethods(),
     ...publicMethods(),
+    ...govMethods(),
     ['employee','Employee contributions',prose(
       `The study starts with individual contributions for which a donor listed Anthropic as employer. The published table contains ${count(preReturns.length)} entries, from October 30, 2022 to October 29, 2026. It includes founders, executives and other employees. A donor’s reported affiliation may vary across filings. The employee classification reflects what donors reported when they gave.`,
       `The original employee amount of ${cash(sum(preReturns))} falls by ${cash(-sum(returned))} after a same-day conduit reversal and three committee refunds. These four negative entries reduce the balance of the corresponding member and donor. The latest return is dated November 17, 2026. The donation amount and the reversal remain visible separately. ${storyLink('refunds','Read the reconciliation')}.`,
@@ -192,6 +193,7 @@ function dataPage(){
     sheet('Sponsors and cosponsors','Matched member roles and dates.','bill-roles',sponsorships)+
     sheet('Reports by bill','Each named bill and its associated disclosure forms.','reports-by-bill',reportsRows)+
     publicSheets(sheet)+
+    govSheets(sheet)+
     band('Other records')+
     sheet('Outside committees','Super PAC receipts and transfers from Public First Action, tracked separately.','outside-committees',funds,fundCsv)+
     Object.entries(otherTypes).map(([key,title])=>sheet(title,outsideNotes[key],key,outsideRows(key),otherCsv)).join('')+
@@ -241,6 +243,7 @@ function bundleGuide(){
     '• Match network-records.member_id with network-index.id. Direction matters for outside spending. The wider study overlaps the main ledger and covers a different period.',
     '',
     ...publicGuide(),
+    ...govGuide(),
     ...atlasGuide(),
     'Research releases',studyRoot+'/tree/'+sources.study,networkRoot+'/tree/'+sources.pack,
     'The site also incorporates supplementary committee, lobbying, filing and bill records described in Methodology.',
@@ -324,7 +327,7 @@ const routes={
   funds:fundsPage,fund:()=>fundPage(fundIndex.get(param)),
   committees:committeesPage,committee:()=>panelPage(committees.get(param)),recipients:recipientsPage,
   recipient:()=>recipientPage(recipientMap.get(param)),donors:donorsPage,donor:()=>donorPage(donorMap.get(param)),
-  bills:billsPage,bill:()=>billPage(lawMap.get(param)),statements:statementsPage,staff:staffPage,travel:travelPage,ledger,outside:outsidePage,network:()=>param?wideMember(wide.people.get(param)):widePage(),
+  bills:billsPage,bill:()=>billPage(lawMap.get(param)),statements:statementsPage,letters:lettersPage,staff:staffPage,travel:travelPage,government:governmentPage,ledger,outside:outsidePage,network:()=>param?wideMember(wide.people.get(param)):widePage(),
   data:dataPage,analysis:()=>param?storyPage(storyMap.get(param)):analysisPage(),methodology:methodsPage
 };
 function parseHash(){

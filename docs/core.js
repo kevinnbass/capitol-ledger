@@ -63,7 +63,7 @@ const directoryURL=()=>window.ledgerDirectory?.()||'./directory.html';
 const {people,gifts,sources,other}=data.main;
 const {panels}=data;
 const {bills,reports}=data.policy;
-const {statements,staff,trips,laws:billFile}=data.ties;
+const {statements,staff,trips,letters,laws:billFile}=data.ties;
 const members=indexBy(people), committees=indexBy(panels), legislation=indexBy(bills);
 const recordIndex=indexBy([...gifts,...other]);
 const groups=groupBy(gifts,'channel'), byPerson=groupBy(gifts,'b');

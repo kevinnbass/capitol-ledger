@@ -850,7 +850,7 @@ dialog::backdrop{background:rgb(13 26 34 / .46)}
   .laws-table .datecol,.travel-grid .datecol{font-size:14px;white-space:normal;color:var(--ink)}
   .laws-table .status,.laws-table .sponsor,.staff-grid td{font-size:14px}
   .staff-grid .stated{grid-column:1/-1}
-  .staff-grid:not(.single) td[data-label=Source]{grid-area:2/2}
+  .staff-grid:not(.single,.gov-people) td[data-label=Source]{grid-area:2/2}
   .congress-bars{--tall:105px;gap:9px}
   .congress-bars b{font-size:20px}
   .congress-bars span{font-size:12.5px;letter-spacing:-.02em}
@@ -1345,3 +1345,49 @@ dialog::backdrop{background:rgb(13 26 34 / .46)}
 @media screen and (max-width:550px){
   .state-list .study-row>div:nth-child(2){flex:1.45}
 }
+.gov-events{margin-top:54px}
+.gov-events ol{list-style:none;margin:0;padding:0;border-top:1px solid var(--ink)}
+.gov-events li{display:grid;grid-template-columns:minmax(170px,24%) minmax(0,1fr);gap:5%;padding:20px 0 22px;border-bottom:1px solid var(--line)}
+.gov-events time{display:block;font:540 19px/1.3 var(--serif);color:var(--ink)}
+.gov-events .eyebrow{display:block;margin-top:5px}
+.gov-events li.dispute .eyebrow{color:var(--accent)}
+.gov-events p{margin:0 0 8px;max-width:44em;color:var(--body);text-wrap:pretty}
+.gov-next{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:50px;border-top:1px solid var(--ink);padding-top:22px}
+.gov-next .caption{margin-top:6px}
+.congress-bars.quarters{grid-template-columns:repeat(var(--n,15),minmax(0,1fr));gap:clamp(3px,1vw,14px)}
+.congress-bars.quarters>div{display:flex;flex-direction:column;justify-content:flex-end;text-align:center;font-variant-numeric:tabular-nums}
+.congress-bars.quarters b{font-size:16px}
+.congress-bars.quarters span{font-size:12.5px;line-height:1.35;min-height:41px}
+.gov-firms :is(th,td).amount,.gov-offices :is(th,td).amount{white-space:nowrap}
+@media(max-width:730px){.gov-firms td.amount,.gov-offices td.amount{display:block;line-height:inherit}}
+@media(min-width:731px){.gov-firms :is(th,td).amount,.gov-offices :is(th,td).amount{display:table-cell;text-align:right;line-height:inherit}}
+.gov-events .event-links{display:flex;flex-wrap:wrap;gap:3px 20px}
+.gov-events ol+.note{margin-top:20px}
+.gov-band{margin-top:54px}
+.gov-events .band{padding-bottom:12px}
+.gov-officials small{display:block}
+.gov-officials table{table-layout:fixed}
+.gov-officials th:nth-child(1){width:21%}
+.gov-officials th:nth-child(2){width:36%}
+.gov-officials th:nth-child(4){width:15%}
+.gov-officials.open th:nth-child(1){width:21%}
+.gov-officials.open th:nth-child(2){width:79%}
+.directory .quiet{color:var(--muted)}
+@media(max-width:760px){
+  .gov-events li{grid-template-columns:minmax(0,1fr);gap:8px;padding:16px 0 18px}
+  .gov-events li>div:first-child{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
+  .gov-next{grid-template-columns:minmax(0,1fr);gap:18px}
+  .congress-bars.quarters b{font-size:11px}
+  .congress-bars.quarters span{font-size:10.5px}
+}
+.letters .letter-to{font:540 19px/1.35 var(--serif);color:var(--ink);display:block;margin-bottom:5px}
+.letters article>div>p{margin:0 0 10px;max-width:44em;color:var(--body);text-wrap:pretty}
+.letters .details{margin:8px 0 14px}
+.signers{list-style:none;margin:0 0 12px;padding:0;columns:3 210px;column-gap:24px;font-size:15px;line-height:1.5}
+.details .signers{padding-left:0;line-height:1.5}
+.signers li{break-inside:avoid;padding:3px 0}
+.signers small{color:var(--muted)}
+.gov-links .external{display:flex;width:fit-content}
+.gov-links .external+.external{margin-top:5px}
+@media(min-width:731px){.gov-people table,table.gov-people{table-layout:fixed}.gov-people th:nth-child(1){width:19%}.gov-people th:nth-child(2){width:25%}.gov-people th:nth-child(3){width:36%}.gov-people th:nth-child(4){width:20%}}
+@media(max-width:730px){.gov-people td{grid-column:1/-1!important;grid-row:auto!important}}

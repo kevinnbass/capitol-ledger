@@ -110,7 +110,7 @@ const statementLimit='These entries come from the study’s searches and the lis
 const statementCsv=s=>({statement_id:s.id,date:s.date,...personCsv(members.get(s.b)),where:saidIn[s.kind],quote:s.quote,context:s.about,url:s.url});
 const statementList=(rows,named=true)=>`<div class="statements ${named?'':'own'}">${rows.map(s=>`<article>${named?oneName(members.get(s.b)):''}
   <div><p class="caption">${date(s.date)} · ${saidIn[s.kind]}</p><blockquote>${esc(s.quote)}</blockquote>${s.about?caption(esc(s.about)):''}${external(s.url,s.kind==='x'?'Open the post':'Open the source')}</div></article>`).join('')}</div>`;
-const publicTabs=(section=page)=>`<nav class="tabs subnav" aria-label="Statements, staff and travel">${activeLink('statements','Statements',section==='statements')+activeLink('staff','Staff moves',section==='staff')+activeLink('travel','Funded travel',section==='travel')}</nav>`;
+const publicTabs=(section=page)=>`<nav class="tabs subnav" aria-label="Statements, letters, staff and travel">${activeLink('statements','Statements',section==='statements')+activeLink('letters','Joint letters',section==='letters')+activeLink('staff','Staff moves',section==='staff')+activeLink('travel','Funded travel',section==='travel')}</nav>`;
 function statementsPage(){
   setTitle('Statements about Anthropic');
   const kinds=Object.fromEntries(Object.entries(saidIn).filter(([k])=>statements.some(s=>s.kind===k)));
@@ -122,6 +122,32 @@ function statementsPage(){
     filterbar([filter('Find a member or a phrase'),select('kind','Where it was said',{'':'All sources',...kinds}),fyear(statements),fparty(),fchamber()])+
     resultbar(arr.length,'of '+statements.length+' statements',(used?resetLink():'')+resultOrder({recent:'Newest first',old:'Oldest first'},'recent')+exportButton('statements',arr,statementCsv))+
     (arr.length?statementList(pag.take(arr))+pag.html:noResults())+note(statementLimit+' Posts on X carry their date in Coordinated Universal Time.'));
+}
+
+const letterFor=r=>r.kind==='statement'?'Joint statement':'To '+r.to;
+const letterSigners=r=>[...sorted(r.signers.map(id=>members.get(id)),compareName),...(r.others||[])];
+const letterCount=r=>r.signers.length+(r.others||[]).length;
+const letterParties=r=>unique(r.signers.map(id=>members.get(id).party)).filter(p=>p!=='I');
+const lettersBy=groupBy(letters.flatMap(r=>r.signers.map(b=>({b,r}))),'b');
+for(const r of letters)r.search=norm([letterFor(r),r.about,r.date,...letterSigners(r).map(m=>m.name?m.name+' '+m.state:m)].join(' '));
+const letterPeople=unique(letters.flatMap(r=>letterSigners(r).map(m=>m.name||m)));
+const letterRule='A letter is in when its own text, or the release that quotes it, names Anthropic, a Claude model or Dario Amodei. In some the company is only an example. A signature is not a view of the company.';
+const letterCsv=r=>({letter_id:r.id,date:r.date,kind:r.kind,addressed_to:r.to||'',about:r.about,sent_to_anthropic:!!r.direct,signers:letterCount(r),signers_read_from:r.release?'press release':'signed letter',url:r.url});
+const coSignerRows=(rows=letters)=>rows.flatMap(r=>[...r.signers.map(id=>({r,m:members.get(id)})),...(r.others||[]).map(name=>({r,name}))]);
+const coSignerCsv=({r,m,name})=>({letter_id:r.id,date:r.date,...(m?personCsv(m):{bioguide:'',member_key:'',member:name,state:'',seat:'',chamber:'',party:''}),november_roster:!!m});
+const coSignerLink=m=>m.name?`<li>${link('member/'+m.key,m.name,'table-link')} <small>${esc(partySeat(m))}</small></li>`:`<li>${esc(m)} <small>Non-voting</small></li>`;
+const letterList=rows=>`<div class="statements letters">${rows.map(r=>{const all=letterSigners(r),names=`<ul class="signers">${all.map(coSignerLink).join('')}</ul>`;return `<article><div><strong class="letter-to">${esc(letterFor(r))}</strong>${caption(date(r.date)+' · '+wordCount(all.length,'signer'))}</div>
+  <div><p>${esc(r.about)}</p>${all.length<=6?names:`<details class="details"><summary>All ${all.length} signers</summary><div>${names}</div></details>`}${external(r.url,r.release?'Open the release':r.kind==='statement'?'Open the statement':'Open the letter')}</div></article>`;}).join('')}</div>`;
+const letterKinds={'':'All letters',direct:'Sent to Anthropic',both:'Signed by both parties',one:'Signed by one party'};
+function lettersPage(){
+  setTitle('Joint letters that name Anthropic');
+  const both=letters.filter(r=>letterParties(r).length===2), rows=letters.filter(r=>(!query.kind||(query.kind==='direct'?r.direct:(letterParties(r).length===2)===(query.kind==='both')))&&yearMatches(r)&&matches(r.search,query.q));
+  const signed=unique(letters.flatMap(r=>r.signers)).map(id=>members.get(id)), n=p=>signed.filter(m=>m.party===p).length, used=hasFilters(['q','kind','year']);
+  return container(headline('In public  /  '+letters.at(-1).date.slice(0,4)+'–'+letters[0].date.slice(0,4),'Joint letters that name Anthropic',
+    `${letters.length} letters and statements with ${letterPeople.length} signers: ${wordCount(n('D'),'Democrat')}, ${wordCount(n('R'),'Republican')}${n('I')?`, ${wordCount(n('I'),'independent')}`:''} and ${numberWord(letterPeople.length-signed.length)} non-voting members. ${capital(numberWord(letters.filter(r=>r.direct).length))} went to the company itself. Members of both parties signed ${numberWord(both.length)}.`,[shared()])+publicTabs('letters')+
+    filterbar([filter('Find a signer, a recipient or a subject'),select('kind','Letters',letterKinds),fyear(letters)])+
+    resultbar(rows.length,'of '+letters.length+' letters',(used?resetLink():'')+exportButton('joint-letters',rows,letterCsv))+
+    (rows.length?letterList(rows):noResults())+note(letterRule+' The letters come from the study’s searches, and others exist.'));
 }
 
 const staffKinds={lobbyist:'Anthropic’s lobbyists',council:'Anthropic’s advisory council',staff:'Americans for Responsible Innovation',fellow:'Horizon fellows'};
@@ -184,9 +210,10 @@ function travelPage(){
 const tripSentence=r=>r.trip==='spain'?'Attended the Aspen Institute conference “AI and America’s Place in the World” in Spain':
   esc(r.who)+(r.unit?', '+esc(r.unit)+' staff, ':' of this office ')+(r.trip==='ifp'?'joined a biosecurity trip to the Bay Area':'attended a biosecurity workshop at Stanford');
 function memberPublic(m){
-  const none=!m.statements.length&&!m.staff.length&&!m.trips.length;
+  const signed=(lettersBy.get(m.id)||[]).map(x=>x.r),none=!m.statements.length&&!m.staff.length&&!m.trips.length&&!signed.length;
   if(none)return band('Statements, staff and travel')+empty('No entry in these records',statementLimit,link('statements','See all statements','btn subtle'));
   return (m.statements.length?band('Statements about Anthropic',exportButton('statements-'+m.key,m.statements,statementCsv))+statementList(m.statements,false)+note(statementLimit):'')+
+    (signed.length?band('Joint letters signed',link('letters','All joint letters','textlink'))+`<div class="line-list">${signed.map(r=>`<a href="${esc(r.url)}" target="_blank" rel="noopener"><span><strong>${esc(letterFor(r))}</strong><small>${date(r.date)} · ${wordCount(letterCount(r),'signer')} · ${esc(r.about)}</small></span>${icon('external',16)}</a>`).join('')}</div>`+note(letterRule):'')+
     (m.staff.length?band('Staff moves',link('staff','All staff moves','textlink'))+staffTable(m.staff,false):'')+
     (m.trips.length?band('Funded travel',link('travel','About these trips','textlink'))+`<div class="line-list">${m.trips.map(r=>`<a href="${esc(r.url)}" target="_blank" rel="noopener"><span><strong>${tripSentence(r)}</strong><small>${esc(tripDates(r))} · Travel form</small></span>${icon('external',16)}</a>`).join('')}</div>`:'');
 }
@@ -195,6 +222,7 @@ function publicRoles(m){
   const go=(title,text)=>roleLink('member/'+m.key,title,text,'',{view:'public'});
   const kinds=unique(m.staff.map(r=>r.kind));
   return [m.statements.length?go('On Anthropic',wordCount(m.statements.length,'statement')+' · '+statementSpan(m.statements)):'',
+    lettersBy.has(m.id)?go('Joint letters',wordCount(lettersBy.get(m.id).length,'letter')+' that name Anthropic'):'',
     m.staff.length?go('Staff moves',unique(m.staff.map(r=>r.person)).join(', ')+' · '+kinds.map(k=>staffKinds[k]).join(', ')):'',
     m.trips.length?go('Funded travel',unique(m.trips.map(r=>tripInfo[r.trip].title+', '+tripInfo[r.trip].when)).join(' · ')):''].filter(Boolean);
 }
@@ -216,12 +244,15 @@ const publicSheets=sheet=>band('AI bills, statements and staff')+
   sheet('AI and chip export bills','Bills since 2013 under the title rule, and the bills named in lobbying reports for Anthropic.','ai-bills',laws,lawCsv)+
   sheet('Sponsors of those bills','One row per sponsor or cosponsor, including people outside the November roster.','ai-bill-sponsors',backerRows(),backerCsv)+
   sheet('Statements about Anthropic','Quotations by members with the date, the place and a link.','statements',statements,statementCsv)+
+  sheet('Joint letters','Letters and statements by two or more members that name Anthropic.','joint-letters',letters,letterCsv)+
+  sheet('Signers of those letters','One row per signer and letter.','letter-signers',coSignerRows(),coSignerCsv)+
   sheet('Staff moves','Lobbyists, advisers, staff and fellows beside the member they worked for, in the source’s words.','staff-moves',staff,staffCsv)+
   sheet('Funded travel','Three privately sponsored programs and the travel form for each person.','funded-travel',tripKinds.flatMap(tripRows),tripCsv);
 const publicGuide=()=>['AI bills, statements and staff',
   '• Match ai-bill-sponsors to ai-bills on both congress and bill, and to members by bioguide where november_roster is true.',
   '• The bills table holds three groups that overlap. Use ai_words, chip_exports and named_in_anthropic_reports to separate them.',
   '• The statements come from searches and are not a full record. A missing member is not evidence of silence.',
+  '• Match letter-signers to joint-letters on letter_id. A joint letter can also appear in statements, once for each signer the study holds.',
   ''];
 const publicMethods=()=>[['laws','AI and chip export bills',prose(
     `We read the official status file of every bill and resolution introduced from January 2013 through ${longDate(billFile.newest)}, ${count(billFile.read)} in all. The Government Publishing Office publishes these files. We read them on ${longDate(billFile.fetched)}. ${lawTitleRule}`,
@@ -232,6 +263,7 @@ const publicMethods=()=>[['laws','AI and chip export bills',prose(
     links([link('bills','Browse the bills','textlink'),external('https://www.govinfo.gov/bulkdata/BILLSTATUS','Bill status files')])],
   ['statements','Statements, staff and travel',prose(
     `The ${statements.length} statements quote ${speakers} members or their offices. An entry is in when it names Anthropic, Claude or Dario Amodei, or is addressed to the company. Each quotation was compared with a saved copy of the original. We do not label anyone for or against the company. ${statementLimit}`,
+    `The ${letters.length} joint letters and statements carry ${coSignerRows().length} signatures. ${letterRule} Every signer’s printed name was found again in the saved letter. For ${numberWord(letters.filter(r=>r.release).length)} letters no signed copy was found, and the names come from the members’ press release.`,
     `The ${staff.length} staff pairs come from three kinds of source: earlier jobs that lobbyists list on their own disclosures, biographies the organizations publish, and the fellowship’s list of placements. Only jobs with a member on the November roster are shown. Jobs with a committee alone are outside the table.`,
     'The travel forms were filed with the House and the Senate. Each was opened and read. We show three programs whose forms name the Center for Responsible Innovation, Good Ventures or the Institute for Progress. The House’s travel index for 2019 through September 2026 lists these groups on no other trip. The Senate’s index does not name sponsors, so we opened every Senate staff form for the week of the 2023 trips.')+
-    links([link('statements','Statements','textlink'),link('staff','Staff moves','textlink'),link('travel','Funded travel','textlink')])]];
+    links([link('statements','Statements','textlink'),link('letters','Joint letters','textlink'),link('staff','Staff moves','textlink'),link('travel','Funded travel','textlink')])]];

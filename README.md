@@ -13,12 +13,16 @@ Search for a member of Congress by name, state or district. Open a contribution 
 | [Committees](https://kevinnbass.github.io/capitol-ledger/#/committees) | See who serves on a panel and inspect the records behind its totals. |
 | [Analysis](https://kevinnbass.github.io/capitol-ledger/#/analysis) | Explore how the picture changes by party, donor and fundraising channel. |
 | [Records](https://kevinnbass.github.io/capitol-ledger/#/ledger) | Filter individual entries and trace refunds and adjustments. |
-| [Download data](https://kevinnbass.github.io/capitol-ledger/#/data) | Get 55 CSV tables, their field guide and a printable directory. |
+| [Download data](https://kevinnbass.github.io/capitol-ledger/#/data) | Get 63 CSV tables, their field guide and a printable directory. |
 
 ## New in the December 17, 2026 edition
 
 - Search [601 bills](https://kevinnbass.github.io/capitol-ledger/#/bills). The list has 570 whose titles name AI or a use of it, such as deepfakes or chatbots, 22 on chip exports and the 41 named in lobbying reports for Anthropic. Some belong to more than one group. It comes from the government's own status files for every bill since 2013.
-- Read [148 statements](https://kevinnbass.github.io/capitol-ledger/#/statements) by 77 members about Anthropic, its models or its chief executive. Each one quotes and links to the original.
+- See [51 people around Anthropic](https://kevinnbass.github.io/capitol-ledger/#/government/people) who have held federal executive posts. Of these, 33 served in the White House and ten at the State Department.
+- Follow [47 dated events](https://kevinnbass.github.io/capitol-ledger/#/government/timeline) between the company and the government, from contracts to the dispute with the Pentagon.
+- Compare [the firms that lobby for Anthropic](https://kevinnbass.github.io/capitol-ledger/#/government/firms), the offices they reported contacting and the past posts their lobbyists list, with five other companies beside them.
+- Read [158 statements](https://kevinnbass.github.io/capitol-ledger/#/statements) by 81 members about Anthropic, its models or its chief executive. Each one quotes and links to the original.
+- See [22 joint letters](https://kevinnbass.github.io/capitol-ledger/#/letters) that name Anthropic, with all 194 signers.
 - See [who worked for a member](https://kevinnbass.github.io/capitol-ledger/#/staff) before lobbying for Anthropic, and the [travel forms](https://kevinnbass.github.io/capitol-ledger/#/travel) for three trips whose sponsors include groups in the funding records.
 - Compare the [Senate Banking hearing](https://kevinnbass.github.io/capitol-ledger/#/analysis/hearing) with the rest of the Senate. See which people the webcast captions identify and how refunds change the totals.
 - [Trace nine chip bills](https://kevinnbass.github.io/capitol-ledger/#/analysis/chips) into a defense proposal and read [what lobbyists reported](https://kevinnbass.github.io/capitol-ledger/#/analysis/frontier) about the FRONTIER Act.
@@ -33,7 +37,7 @@ Congressional panel totals describe money associated with members on each roster
 
 The studies use different rosters and closing dates. For example, the [committee referral analysis](https://kevinnbass.github.io/capitol-ledger/#/analysis/commerce) uses a November 23 snapshot. The December 16 service history on a member’s profile does not change that roster. Each analysis links to the records and definitions behind it.
 
-The [methodology](https://kevinnbass.github.io/capitol-ledger/#/methodology) explains the dates, matching decisions and limitations. The [contributions and posts study](https://github.com/kevinnbass/congress-nvidia-posts-anthropic-gifts/tree/f57d4627b4b1ad0da5fc7a874dd8ebfdc38a688b) and [wider network study](https://github.com/kevinnbass/anthropic-network-money-congress/tree/c8b3e2bc655463bc95e607739c7b9117010b8b0a) use different inclusion rules.
+The [methodology](https://kevinnbass.github.io/capitol-ledger/#/methodology) explains the dates, matching decisions and limitations. The [contributions and posts study](https://github.com/kevinnbass/congress-nvidia-posts-anthropic-gifts/tree/f57d4627b4b1ad0da5fc7a874dd8ebfdc38a688b) and [wider network study](https://github.com/kevinnbass/anthropic-network-money-congress/tree/749b610330bd5fa92effe04f26fc56b795eb77a8) use different inclusion rules.
 
 ## Offline access
 

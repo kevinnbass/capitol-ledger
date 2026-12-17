@@ -245,7 +245,7 @@ function lobbyStudy(){
     resultbar(rows.length,'of 49 lobbyist IDs',exportButton('lobbyists',rows,lobbyCsv))+
     (rows.length?lobbyCards(pg.take(rows))+pg.html:noResults('analysis/advisers'))+
     subhead('The advisory council')+
-    prose('On August 27, 2025, Anthropic named 11 people to a National Security and Public Sector Advisory Council. This list follows that announcement. An advisory role alone does not indicate registration as a lobbyist.')+
+    prose('On August 27, 2025, Anthropic named 11 people to a National Security and Public Sector Advisory Council. This list follows that announcement. The council has changed since, and '+link('government/people','a newer list is here','textlink')+'. An advisory role alone does not indicate registration as a lobbyist.')+
     `<div class="fact-list">${atlas.council.map(r=>`<div><strong>${r.name==='Jon Tester'?legislatorLink('T000464'):r.name==='Roy Blunt'?legislatorLink('B000575'):esc(r.name)}</strong>${caption(esc(r.work))}</div>`).join('')}</div>`+
     sourceLinks([external(councilPage,'Council announcement'),figRef('AR2','Positions as filed','record/rows.tsv'),figRef('AR2','Council roster','record/council.tsv'),studyDetailsLink('Names and disclosure limits','AR2'),link('donors','Personal contributions','textlink',{by:'lobbyist'})]);
 }
