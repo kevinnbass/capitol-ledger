@@ -10,15 +10,17 @@ Search for a member of Congress by name, state or district. Open a contribution 
 | [Bills](https://kevinnbass.github.io/capitol-ledger/#/bills) | Find AI and chip export bills since 2013, with sponsors, dates and status. |
 | [Statements and staff](https://kevinnbass.github.io/capitol-ledger/#/statements) | Read what members have said about Anthropic. See staff moves and three privately funded trips. |
 | [Organizations](https://kevinnbass.github.io/capitol-ledger/#/organizations) | Follow the records for 140 companies, nonprofits, public agencies, research groups and other organizations. |
+| [AI safety funding](https://kevinnbass.github.io/capitol-ledger/#/safety) | Search the grants of one large funder and see its ties to Anthropic. |
 | [Committees](https://kevinnbass.github.io/capitol-ledger/#/committees) | See who serves on a panel and inspect the records behind its totals. |
 | [Analysis](https://kevinnbass.github.io/capitol-ledger/#/analysis) | Explore how the picture changes by party, donor and fundraising channel. |
 | [Records](https://kevinnbass.github.io/capitol-ledger/#/ledger) | Filter individual entries and trace refunds and adjustments. |
-| [Download data](https://kevinnbass.github.io/capitol-ledger/#/data) | Get 63 CSV tables, their field guide and a printable directory. |
+| [Download data](https://kevinnbass.github.io/capitol-ledger/#/data) | Get 69 CSV tables, their field guide and a printable directory. |
 
 ## New in the December 17, 2026 edition
 
 - Search [601 bills](https://kevinnbass.github.io/capitol-ledger/#/bills). The list has 570 whose titles name AI or a use of it, such as deepfakes or chatbots, 22 on chip exports and the 41 named in lobbying reports for Anthropic. Some belong to more than one group. It comes from the government's own status files for every bill since 2013.
-- See [51 people around Anthropic](https://kevinnbass.github.io/capitol-ledger/#/government/people) who have held federal executive posts. Of these, 33 served in the White House and ten at the State Department.
+- See [who pays for AI safety work](https://kevinnbass.github.io/capitol-ledger/#/safety). Coefficient Giving, formerly Open Philanthropy, has awarded 639 grants for work on advanced AI, worth $1.12 billion. The pages show the people who have held roles at both it and Anthropic, the groups led by Anthropic's trustees, the 16 testing groups it has paid and [65 people](https://kevinnbass.github.io/capitol-ledger/#/safety/people) with roles on both sides.
+- See [54 people around Anthropic](https://kevinnbass.github.io/capitol-ledger/#/government/people) who have held federal executive posts. Of these, 34 served in the White House and ten at the State Department.
 - Follow [47 dated events](https://kevinnbass.github.io/capitol-ledger/#/government/timeline) between the company and the government, from contracts to the dispute with the Pentagon.
 - Compare [the firms that lobby for Anthropic](https://kevinnbass.github.io/capitol-ledger/#/government/firms), the offices they reported contacting and the past posts their lobbyists list, with five other companies beside them.
 - Read [158 statements](https://kevinnbass.github.io/capitol-ledger/#/statements) by 81 members about Anthropic, its models or its chief executive. Each one quotes and links to the original.

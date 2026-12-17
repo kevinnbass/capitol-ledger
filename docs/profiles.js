@@ -186,7 +186,7 @@ function orgDirectory(){
   const filters=filterbar([filter('Name, role or organization'),select('area','Area of work',{'':'All areas',...Object.fromEntries(orgAreas.map(l=>[l,l]))})]);
   return container(headline('Research directory','Organizations',
     'Look up the organizations behind the lobbying filings, campaign reports, policy letters and AI evaluations. Each profile links to the records that put it here.',[shared()])+
-    links([link('funds','Outside committees','textlink'),link('recipients','Campaign recipients','textlink'),link('committees','Congressional panels','textlink')])+
+    links([link('funds','Outside committees','textlink'),link('recipients','Campaign recipients','textlink'),link('committees','Congressional panels','textlink'),link('safety','AI safety funding','textlink')])+
     (!hasFilters(['q','area'])?band('Start here')+orgStrip(['anthropic','nvidia','public-first-action','tarbell','coefficient','metr']):'')+
     band('All organizations')+filters+resultbar(list.length,'of '+orgRows.length+' organizations',
        (hasFilters(['q','area'])?resetLink():'')+exportButton('organizations',list,orgCsv))+
@@ -287,7 +287,7 @@ function orgPage(o){
       links([link('donors','Explore the donors','textlink'),link('outside','Beyond Congress','textlink')]);
     docs.push(external(studyRoot+'/tree/'+sources.study,'Contribution study'));
   }
-  body+=publicOrg(id);
+  body+=publicOrg(id)+safeOrg(id);
   if(publicDocs[id])docs.push(...publicDocs[id]());
   if(id==='anthropac')body+=registration('C00946111')+links([link('donor/anthropac','All congressional disbursements','textlink')]);
   if(id==='public-first')body+=registration('C00930503')+links([link('fund/C00930503','Receipts in the study','textlink')]);

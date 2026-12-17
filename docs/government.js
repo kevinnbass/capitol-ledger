@@ -35,7 +35,7 @@ function govTimelinePage(){
     resultbar(rows.length,'of '+gov.events.length+' events',(hasFilters(['q','kind','year'])?resetLink('government/timeline'):'')+govDownload('government-timeline',rows,govEventCsv))+
     (rows.length?`<section class="gov-events">${govEventList(rows)}${note(govEventNote+' The list comes from searches and may lack events.')}</section>`:noResults('government/timeline'));
 }
-const govGroups2={board:'Board and trustees',staff:'Staff',council:'Advisory council',lobbyist:'Lobbyists',adviser:'Outside advisers',former:'Former trustee',away:'From Anthropic to the government'};
+const govGroups2={board:'Board and trustees',staff:'Staff',council:'Advisory council',lobbyist:'Lobbyists',adviser:'Outside advisers',former:'Former staff and trustee',away:'From Anthropic to the government'};
 const govCircle=sorted(gov.circle.map(r=>{const l=r.id&&govLobbyist.get(r.id);return {...r,show:l?titleName(r.name):r.name,l,quarters:r.id&&govPeople.find(p=>p.id===r.id).quarters};}),r=>r.show.split(' ').at(-1)+r.show);
 for(const r of govCircle)r.search=norm([r.show,r.role,r.posts,r.also||'',govGroups2[r.group],r.l?r.l.firm:'',...r.kinds.map(k=>govKinds[k])].join(' '));
 const govAround=govCircle.filter(r=>r.group!=='away');
@@ -74,7 +74,7 @@ function govPeoplePage(){
     resultbar(rows.length,'of '+wordCount(govCircle.length,'person','people'),(all?'':resetLink('government/people'))+exportButton('former-officials',rows,govPersonCsv))+
     (rows.length?Object.entries(govGroups2).map(([k,label])=>{const mine=rows.filter(r=>r.group===k);return mine.length?`<section class="staff-group">${band(label,caption(wordCount(mine.length,'person','people')))}${all&&govGroupNotes[k]?govGroupNotes[k]():''}${table(th('Person','namecol')+th('At Anthropic')+th('In government')+th('Sources'),mine.map(govPersonRow).join(''),'directory staff-grid gov-people')}</section>`:'';}).join(''):noResults('government/people'))+
     note('A past post does not show that anyone contacted a former office.')+
-    sourceLinks([external('https://www.anthropic.com/national-security-and-public-sector-advisory-council','Council page'),external(councilPage,'August 2025 announcement'),storyLink('advisers','All lobbyists for Anthropic'),link('staff','Staff moves from Congress','textlink')]);
+    sourceLinks([external('https://www.anthropic.com/national-security-and-public-sector-advisory-council','Council page'),external(councilPage,'August 2025 announcement'),storyLink('advisers','All lobbyists for Anthropic'),link('staff','Staff moves from Congress','textlink'),link('safety','Who pays for AI safety work','textlink')]);
 }
 const govSpan=q=>{const a=q.split(', ');return a.length===1?a[0]:a[0]+' to '+a[a.length-1];};
 const govGroups={anthropic:'Anthropic',university:'Universities and think tanks',nonprofit:'Nonprofits',company:'Other companies',open:'No current post found'};

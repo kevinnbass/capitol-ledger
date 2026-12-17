@@ -1391,3 +1391,24 @@ dialog::backdrop{background:rgb(13 26 34 / .46)}
 .gov-links .external+.external{margin-top:5px}
 @media(min-width:731px){.gov-people table,table.gov-people{table-layout:fixed}.gov-people th:nth-child(1){width:19%}.gov-people th:nth-child(2){width:25%}.gov-people th:nth-child(3){width:36%}.gov-people th:nth-child(4){width:20%}}
 @media(max-width:730px){.gov-people td{grid-column:1/-1!important;grid-row:auto!important}}
+.safe-testers .external,.safe-grants td{text-wrap:pretty}
+.safe-testers :is(th,td) small,.safe-grants th small{display:block;color:var(--muted);font-weight:400}
+.safe-testers td .external{display:inline}
+.safe-testers td .external+.external,.safe-testers td .quiet+.external{display:block;margin-top:5px}
+.safe-testers td .external svg{margin-left:4px;vertical-align:-2px}
+.staff-group .prose{margin:14px 0 20px}
+@media(min-width:731px){
+  .safe-testers table,.safe-grants table,.safe-trustees table{table-layout:fixed}
+  .safe-trustees th:nth-child(1){width:21%}.safe-trustees th:nth-child(2){width:36%}.safe-trustees th:nth-child(3){width:9%}.safe-trustees th:nth-child(4){width:15%}
+  .safe-testers th:nth-child(1){width:25%}.safe-testers th:nth-child(2){width:9%}.safe-testers th:nth-child(3){width:16%}
+  .safe-grants th:nth-child(1){width:31%}.safe-grants th:nth-child(3){width:14%}.safe-grants th:nth-child(4){width:14%}
+  :is(.safe-testers,.safe-grants,.safe-trustees) :is(th,td).amount{display:table-cell;text-align:right;white-space:nowrap;line-height:inherit}
+}
+@media(max-width:730px){:is(.safe-testers,.safe-grants,.safe-trustees) td.amount{display:block;line-height:inherit}.safe-testers td.stated,.safe-grants td[data-label=Purpose]{grid-column:1/-1}}
+.safe-people td .textlink{display:block;width:fit-content}
+.safe-people td small+.textlink{margin-top:7px}
+.safe-people small .textlink{font-size:inherit;margin-top:3px}
+.staff-group .band:has(button){padding-bottom:12px}
+@media(max-width:730px){.congress-bars.years span{font-size:0;min-height:0}.congress-bars.years span::after{content:attr(data-short);font-size:11.5px}}
+.safe-people th small,.safe-trustees :is(th,td) small{display:block;margin-top:3px;color:var(--muted);font-weight:400}
+:is(.safe-people,.safe-trustees) td .plain{display:block}.safe-people td small+.plain{margin-top:7px}
