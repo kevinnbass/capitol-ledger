@@ -149,6 +149,7 @@ function evidenceNote(r){
 
 function noteFor(r){
   if(r.refund==='conduit'||r.reversed==='conduit')return 'The conduit reversed this earmark on the same day. The paired entries net to zero. The evidence does not show that the campaign received this money.';
+  if(r.added)return 'Refund added from the committee’s filing; the study’s table does not hold it yet. The amount here is negative so it reduces the balance for this donor and committee.';
   if(r.refund==='recipient')return 'The receiving committee filed a refund. The amount here is negative so it reduces the balance for this donor and committee.';
   if(r.refund==='void'||r.reversed==='void')return 'The PAC voided a payment. This ledger keeps the disbursement and the negative entry so that the void reduces the balance once.';
   if(r.source==='pac')return 'This amount comes from AnthroPAC’s own disbursement report. Recipient filings can use a different date or show a second entry for the same payment.';
