@@ -1412,3 +1412,9 @@ dialog::backdrop{background:rgb(13 26 34 / .46)}
 @media(max-width:730px){.congress-bars.years span{font-size:0;min-height:0}.congress-bars.years span::after{content:attr(data-short);font-size:11.5px}}
 .safe-people th small,.safe-trustees :is(th,td) small{display:block;margin-top:3px;color:var(--muted);font-weight:400}
 :is(.safe-people,.safe-trustees) td .plain{display:block}.safe-people td small+.plain{margin-top:7px}
+/* Who pays for METR: amounts and dates on one line, small group headings. */
+.metr-filed td.amount,.metr-announced td.amount,.metr-announced-more td.amount,.metr-companies .metr-date{white-space:nowrap}
+.metr-filed th.amount,.metr-announced th.amount,.metr-announced-more th.amount{width:9.5em}
+.metr-companies th:nth-child(3){width:8.5em}
+@media(min-width:731px){:is(.metr-filed,.metr-announced,.metr-announced-more) :is(th,td).amount{display:table-cell;text-align:right;line-height:inherit}}
+.metr-sub{font-family:inherit;font-size:16px;font-weight:600;letter-spacing:0;margin:22px 0 6px}

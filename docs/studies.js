@@ -353,8 +353,8 @@ function letterStudy(){
   const result=[...included,...rest].map(r=>{
     const t=signatureTier(r,k);
     const linkGroup=r.org?orgLink(r.org,r.group):esc(r.group);
-    const who=r.scope==='role_only'?legislatorLink('S001192'):r.name==='Brad Carson'?legislatorLink('C001044'):esc(r.name);
-    return `<div class="signer ${t?'match':''}"><span class="status-tag">${t?'Included':'Outside'}</span><div><strong>${who}</strong>${caption(esc(r.title))}</div><div>${linkGroup}${caption(esc(signatureLabels[r.scope]))}</div></div>`;
+    const who=r.scope==='role_only'?legislatorLink('S001192'):r.name==='Brad Carson'?legislatorLink('C001044'):personLink('signers',r.name,r.name,'textlink');
+    return `<div class="signer ${t?'match':''}"><span class="status-tag">${t?'Included':'Outside'}</span><div><strong>${who}</strong>${caption(esc(r.title))}${r.scope==='role_only'||r.name==='Brad Carson'?caption(personLink('signers',r.name,'All roles','textlink')):''}</div><div>${linkGroup}${caption(esc(signatureLabels[r.scope]))}</div></div>`;
   }).join('');
   const chart=`<div class="rule-count"><strong>${n}<span> / 15</span></strong><div class="letter-dots" aria-hidden="true">${list.map((r,i)=>`<i class="${i<n?'in':''}"></i>`).join('')}</div></div>`;
   return prose('On November 18, 2026, 15 people signed a '+external(atlas.letterUrl,'letter to the Justice Department')+' about the diversion of chips to China. They asked for closer scrutiny of Nvidia’s practices and acknowledged that investigations into smuggling alone did not establish wrongdoing by Nvidia.',

@@ -210,7 +210,8 @@ function donorPage(d){
   const list=sorted(d.items,x=>x.date);
   const names=unique(list.map(x=>x.asFiled||x.name));
   const vals=Array.from(groupBy(list,'b'),([id,rs])=>({m:members.get(id),value:sum(rs),n:rs.length})).sort((a,b)=>b.value-a.value);
-  const options=[shared(),kind==='pac'?external(fecCommittee(d.group),'FEC profile','btn primary'):''];
+  const person=personFor('donors',d.id);
+  const options=[shared(),person?link('person/'+person.id,'All roles of '+person.name,'btn subtle small'):'',kind==='pac'?external(fecCommittee(d.group),'FEC profile','btn primary'):''];
   const head=bread([['donors','Donors'],[null,chan[kind]]])+headline(chan[kind]+'  /  '+fmtSourceDate(kind),d.name,channelNotes[kind],options);
   const namesBox=kind!=='pac'?details('Names and affiliations in the filings',fieldList([['Source grouping',d.group],['Names',names.join(' · ')],['Registrants',d.firms.join(' · ')],['Employers',unique(list.map(x=>x.employer).filter(Boolean)).join(' · ')],['Occupations',unique(list.map(x=>x.job).filter(Boolean)).join(' · ')]])):'';
   const summary=stats([entry('Net amount',cash(d.amount),wordCount(d.items.length,'record'),d.channel),entry('Members reached',d.recipients,'With a positive balance'),entry('Reported payees',unique(list.map(x=>x.payee)).length,'Across the member roster')]);

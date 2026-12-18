@@ -163,7 +163,7 @@ function staffTable(rows,named=true,onOrg=false){
   return table(th('Person','namecol')+(named?th('Member'):'')+th('As the source words it')+th('Source'),rows.map(r=>{
     const donor=r.lobbyist?donorMap.get('l-'+r.lobbyist):null;
     const sub=r.kind==='lobbyist'?r.firm?orgName(orgMap.get(r.firm)):'In-house at Anthropic':r.kind==='council'?'Anthropic advisory council':orgName(orgMap.get(r.org));
-    return `<tr><th scope="row"><span class="table-name">${donor?link('donor/'+donor.id,r.person,'table-link'):`<strong>${esc(r.person)}</strong>`}${onOrg?'':`<small>${esc(sub)}</small>`}</span></th>
+    return `<tr><th scope="row"><span class="table-name">${personLink('staff',r.lobbyist||r.person,r.person)}${onOrg?'':`<small>${esc(sub)}</small>`}</span></th>
       ${named?`<td data-label="Member">${anchor(mlink(members.get(r.b)),esc(members.get(r.b).name),'table-link')}<small>${esc(partySeat(members.get(r.b)))}</small></td>`:''}
       <td data-label="As stated" class="stated">${esc(r.words)}</td><td data-label="Source">${external(staffSource(r),r.filing?'Disclosure':'Page')}</td></tr>`;}).join(''),'directory staff-grid'+(named?'':' single'));
 }

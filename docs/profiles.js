@@ -256,7 +256,7 @@ const asFiledFirm=r=>r.inside?'In-house at Anthropic':orgName(orgMap.get(r.org))
 function lobbyCards(rows,showFirm=true){
   return `<div class="record-cards">${rows.map(r=>{
     const donor=donorMap.get('l-'+r.id);
-    return `<div><div class="pair-title"><h3>${donor?link('donor/'+donor.id,titleName(r.name),'textlink'):esc(titleName(r.name))}</h3>${stamp(wordCount(r.n,'filing'))}</div>
+    return `<div><div class="pair-title"><h3>${personLink('lobbyists',r.id,titleName(r.name),'textlink')}</h3>${stamp(wordCount(r.n,'filing'))}</div>
       ${showFirm?orgLink(r.org,asFiledFirm(r)):''}<p>${esc(printJob(r))}</p>
       ${caption('Listed in '+esc(r.quarters)+(r.date?' · Position wording filed '+date(r.date):''))}
       ${links([r.filing?external(ldar(r.filing),'Disclosure'):figRef('AR2','Roster source','record/rows.tsv'),donor?link('donor/'+donor.id,'Personal contributions','textlink'):''])}</div>`;

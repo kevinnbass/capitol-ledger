@@ -1,14 +1,14 @@
 'use strict';
 const brand=()=>`<a class="brand" href="#/" aria-label="Capitol Ledger home"><img width="34" height="34" src="${localAsset('mark.svg')}" alt=""><span>Capitol Ledger</span></a>`;
 const navigation=[['members','Members',['members','member','compare']],['committees','Committees',['committees','committee','recipient','recipients','fund','funds']],['bills','Bills',['bills','bill']],['government','Government',['government']],['organizations','Organizations',['organization','organizations']],['analysis','Analysis',['analysis']],['methodology','Methodology',['methodology']]];
-const recordLinks=[['ledger','Contribution records'],['donors','Donors'],['recipients','Campaign recipients'],['funds','Outside committees'],['outside','Other money'],['network','Wider network'],['statements','Statements & staff'],['safety','AI safety funding']];
+const recordLinks=[['ledger','Contribution records'],['donors','Donors'],['recipients','Campaign recipients'],['funds','Outside committees'],['outside','Other money'],['network','Wider network'],['statements','Statements & staff'],['safety','AI safety funding'],['people','People']];
 function siteHeader(){
   const records=[...recordLinks,['compare','Compare members']];
   const menu=items=>items.map(([key,title])=>activeLink(key,title,key===page)).join('');
   const entry=([target,label,pages])=>activeLink(target,label,pages.includes(page));
   return `<div class="wrap nav-wrap">${brand()}<nav aria-label="Main navigation" id="topnav">
   ${navigation.slice(0,3).map(entry).join('')}
-  <details class="nav-records ${['ledger','donors','donor','network','outside','statements','letters','staff','travel','safety'].includes(page)?'current':''}"><summary>Records${icon('down',14)}</summary><div>${menu(records)}</div></details>
+  <details class="nav-records ${['ledger','donors','donor','network','outside','statements','letters','staff','travel','safety','people','person'].includes(page)?'current':''}"><summary>Records${icon('down',14)}</summary><div>${menu(records)}</div></details>
   ${navigation.slice(3).map(entry).join('')}<div class="phone-links">${menu([...records,['data','Download data']])}</div></nav>
   <div class="nav-actions"><button class="icon-btn" title="Search (/)" aria-label="Search all records" data-action="search">${icon('search',21)}</button>
   ${anchor(href('data'),icon('download',17)+'Download data','btn primary')}
@@ -196,6 +196,7 @@ function dataPage(){
     publicSheets(sheet)+
     govSheets(sheet)+
     safeSheets(sheet)+
+    prsSheets(sheet)+
     band('Other records')+
     sheet('Outside committees','Super PAC receipts and transfers from Public First Action, tracked separately.','outside-committees',funds,fundCsv)+
     Object.entries(otherTypes).map(([key,title])=>sheet(title,outsideNotes[key],key,outsideRows(key),otherCsv)).join('')+
@@ -247,6 +248,7 @@ function bundleGuide(){
     ...publicGuide(),
     ...govGuide(),
     ...safeGuide(),
+    ...prsGuide(),
     ...atlasGuide(),
     'Research releases',studyRoot+'/tree/'+sources.study,networkRoot+'/tree/'+sources.pack,
     'The site also incorporates supplementary committee, lobbying, filing and bill records described in Methodology.',
@@ -330,7 +332,7 @@ const routes={
   funds:fundsPage,fund:()=>fundPage(fundIndex.get(param)),
   committees:committeesPage,committee:()=>panelPage(committees.get(param)),recipients:recipientsPage,
   recipient:()=>recipientPage(recipientMap.get(param)),donors:donorsPage,donor:()=>donorPage(donorMap.get(param)),
-  bills:billsPage,bill:()=>billPage(lawMap.get(param)),statements:statementsPage,letters:lettersPage,staff:staffPage,travel:travelPage,government:governmentPage,safety:safetyPage,ledger,outside:outsidePage,network:()=>param?wideMember(wide.people.get(param)):widePage(),
+  bills:billsPage,bill:()=>billPage(lawMap.get(param)),statements:statementsPage,letters:lettersPage,staff:staffPage,travel:travelPage,government:governmentPage,safety:safetyPage,people:peoplePage,person:()=>personPage(prsInfo.get(param)),ledger,outside:outsidePage,network:()=>param?wideMember(wide.people.get(param)):widePage(),
   data:dataPage,analysis:()=>param?storyPage(storyMap.get(param)):analysisPage(),methodology:methodsPage
 };
 function parseHash(){
@@ -455,6 +457,7 @@ function searchResults(input){
   const donorResults=searchRank(donors,q,r=>r.name);
   const payeeResults=searchRank(recipients,q,r=>r.name);
   const billResults=searchRank(laws,q,r=>r.bill);
+  const personResults=searchRank(prsAll.filter(r=>matches(norm(r.name),q)),q,r=>r.name);
   const grantsFound=descending(safe.grants.filter(r=>matches(r.search,q)),r=>r.usd);
   const said=statements.filter(s=>matches(s.search,q));
   const orgResults=searchRank(orgRows,q,orgName);
@@ -471,6 +474,7 @@ function searchResults(input){
     namedOrg?orgHeading:'',
     searchSection('Members',memberResults,m=>anchor(mlink(m),byline(m,38,`<small>${esc([m.chamber,partySeat(m),stateNames[m.state]].join(' · '))}</small>`),'result-link'),'members',q,5),
     namedFormer?networkHeading:'',
+    searchSection('People',personResults,r=>found(href('person/'+r.id),r.name,clip(r.lead,90),'users'),'people',q,4),
     searchSection('Committees',panelResults,p=>found(plink(p),p.label,[p.parent?committees.get(p.parent).label:p.kind,date(p.date)].join(' · '),'building'),'committees',q,4,{scope:'all'}),
     searchSection('Donors',donorResults,d=>found(dlink(d),d.name,chan[d.channel]+' · '+cash(d.amount),'users'),'donors',q),
     searchSection('Bills',billResults,b=>found(href('bill/'+b.id),b.bill+' · '+clip(b.title,110),congressName(b.congress)+' · '+personOnBill(b.sponsor).name,'book'),'bills',q,3),
@@ -482,6 +486,7 @@ function searchResults(input){
     namedFormer?'':networkHeading,
     searchSection('State recipients',stateResults,r=>found(href('analysis/states',{payer:r.payer,q:r.name,section:'entries'}),r.name,statePayers[r.payer]+' · '+wordCount(r.n,'entry','entries'),'receipt'),'',q,5),
     searchSection('Statements',said,s=>found(href('statements',{q}),members.get(s.b).name+' · '+saidIn[s.kind],clip(s.quote,110),'users'),'statements',q,2),
+    metrFound(q),
     searchSection('AI safety grants',grantsFound,r=>found(href('safety/grants',{q}),r.org+' · '+usd(r.usd),clip(r.title,90)+' · '+date(r.date),'receipt'),'safety/grants',q,3),
     searchSection('Contribution records',filings,r=>found(href('ledger',{record:r.id}),cash(r.amount)+' · '+members.get(r.b).name,donorMap.get(r.donor).name+' · '+date(r.date),'receipt'),'ledger',q,3)
   ];

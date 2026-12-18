@@ -14,7 +14,7 @@ Search for a member of Congress by name, state or district. Open a contribution 
 | [Committees](https://kevinnbass.github.io/capitol-ledger/#/committees) | See who serves on a panel and inspect the records behind its totals. |
 | [Analysis](https://kevinnbass.github.io/capitol-ledger/#/analysis) | Explore how the picture changes by party, donor and fundraising channel. |
 | [Records](https://kevinnbass.github.io/capitol-ledger/#/ledger) | Filter individual entries and trace refunds and adjustments. |
-| [Download data](https://kevinnbass.github.io/capitol-ledger/#/data) | Get 69 CSV tables, their field guide and a printable directory. |
+| [Download data](https://kevinnbass.github.io/capitol-ledger/#/data) | Get 74 CSV tables, their field guide and a printable directory. |
 
 ## New in the December 17, 2026 edition
 
@@ -39,7 +39,7 @@ Congressional panel totals describe money associated with members on each roster
 
 The studies use different rosters and closing dates. For example, the [committee referral analysis](https://kevinnbass.github.io/capitol-ledger/#/analysis/commerce) uses a November 23 snapshot. The December 16 service history on a member’s profile does not change that roster. Each analysis links to the records and definitions behind it.
 
-The [methodology](https://kevinnbass.github.io/capitol-ledger/#/methodology) explains the dates, matching decisions and limitations. The [contributions and posts study](https://github.com/kevinnbass/congress-nvidia-posts-anthropic-gifts/tree/f57d4627b4b1ad0da5fc7a874dd8ebfdc38a688b) and [wider network study](https://github.com/kevinnbass/anthropic-network-money-congress/tree/749b610330bd5fa92effe04f26fc56b795eb77a8) use different inclusion rules.
+The [methodology](https://kevinnbass.github.io/capitol-ledger/#/methodology) explains the dates, matching decisions and limitations. The [contributions and posts study](https://github.com/kevinnbass/congress-nvidia-posts-anthropic-gifts/tree/f57d4627b4b1ad0da5fc7a874dd8ebfdc38a688b) and [wider network study](https://github.com/kevinnbass/anthropic-network-money-congress/tree/1abad0ee86424e64b65364cd81906c026bd190f7) use different inclusion rules.
 
 ## Offline access
 

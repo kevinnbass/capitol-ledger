@@ -1,7 +1,7 @@
 'use strict';
 // AI safety: one funder's grants, the testing groups it has paid, its ties to Anthropic, and people who worked on both sides.
 const safe=data.safety;
-const safeViews={'':'Overview',grants:'Grants',people:'People on both sides'};
+const safeViews={'':'Overview',grants:'Grants',people:'People on both sides',metr:'METR'};
 const safeTabs=()=>`<nav class="tabs subnav" aria-label="AI safety pages">${Object.entries(safeViews).map(([k,label])=>activeLink('safety'+(k&&'/'+k),label,(param||'')===k)).join('')}</nav>`;
 const safeList='https://coefficientgiving.org/funds/navigating-transformative-ai/#featured-grants';
 const usd=n=>n>=1e9?'$'+(n/1e9).toFixed(2)+' billion':n>=1e6?'$'+(n/1e6).toFixed(n>=1e8?0:1)+' million':cash(n*100);
@@ -41,18 +41,18 @@ function safeTesters(){
 }
 function safeTies(){
   return `<section class="staff-group">${band('People at both the funder and Anthropic',exportButton('funder-and-anthropic',safe.ties,safeTieCsv))}`+
-    table(th('Person','namecol')+th('At the funder')+th('At Anthropic')+th('Sources'),safe.ties.map(r=>`<tr><th scope="row"><span class="table-name"><strong>${esc(r.name)}</strong></span></th><td data-label="At the funder">${esc(r.funder)}</td><td data-label="At Anthropic" class="stated">${esc(r.anthropic)}</td><td data-label="Sources" class="gov-links">${safeSources(r.sources)}</td></tr>`).join(''),'directory staff-grid gov-people')+
+    table(th('Person','namecol')+th('At the funder')+th('At Anthropic')+th('Sources'),safe.ties.map(r=>`<tr><th scope="row"><span class="table-name">${personLink('ties',r.name,r.name)}</span></th><td data-label="At the funder">${esc(r.funder)}</td><td data-label="At Anthropic" class="stated">${esc(r.anthropic)}</td><td data-label="Sources" class="gov-links">${safeSources(r.sources)}</td></tr>`).join(''),'directory staff-grid gov-people')+
     note(`Mike Krieger, Anthropic’s chief product officer from May 2024, was ${external('https://www.openphilanthropy.org/research/co-funding-partnership-with-kaitlyn-trigger-and-mike-krieger/','a funding partner of the funder')} from 2015. With Kaitlyn Trigger, Krieger committed $750,000 over two years. Moskovitz did not say which foundation holds the shares. The list comes from public pages and may lack others.`)+'</section>';
 }
 function safeTrustees(){
   const people=unique(safe.trustees.map(r=>r.name));
   return `<section class="staff-group">${band('Groups led by Anthropic’s trustees',exportButton('groups-led-by-trustees',safe.trustees,safeTrusteeCsv))}${prose(`Anthropic’s Long-Term Benefit Trust has the power to elect a majority of its directors. Nine people have sat on it. ${capital(numberWord(people.length))} of them have led a group this funder has paid.`)}`+
-    table(th('Trustee','namecol')+th('Group and post')+th('Grants','amount')+th('Awarded','amount')+th('Sources'),safe.trustees.map(r=>`<tr><th scope="row"><span class="table-name"><strong>${esc(r.name)}</strong></span><small>${esc(r.when)}</small></th><td data-label="Group and post" class="stated">${safePage(r)}<small>${esc(r.post)}</small></td><td data-label="Grants" class="amount">${r.n}</td><td data-label="Awarded" class="amount">${cash(r.usd*100)}</td><td data-label="Sources" class="gov-links">${safeSources(r.sources)}</td></tr>`).join(''),'directory staff-grid safe-trustees')+
+    table(th('Trustee','namecol')+th('Group and post')+th('Grants','amount')+th('Awarded','amount')+th('Sources'),safe.trustees.map(r=>`<tr><th scope="row"><span class="table-name">${personLink('trustees',r.name,r.name)}</span><small>${esc(r.when)}</small></th><td data-label="Group and post" class="stated">${safePage(r)}<small>${esc(r.post)}</small></td><td data-label="Grants" class="amount">${r.n}</td><td data-label="Awarded" class="amount">${cash(r.usd*100)}</td><td data-label="Sources" class="gov-links">${safeSources(r.sources)}</td></tr>`).join(''),'directory staff-grid safe-trustees')+
     note('The amounts cover every grant to the group on the funder’s list, on any subject and in any year, before and after the trustee’s time there. Evidence Action and the Clinton Health Access Initiative work on global health. Effective Ventures also received money for projects it hosted. A grant to a group is not a payment to the person who leads it.')+'</section>';
 }
 function safeOfficials(){
   return `<section class="staff-group">${band('Officials and advisers with a role at a group it funds',exportButton('officials-at-funded-groups',safe.bridge,safeBridgeCsv))}${prose(`The ${link('government','Government','textlink')} pages list former officials around Anthropic and Biden officials who worked on AI. These ${numberWord(unique(safe.bridge.map(r=>r.name)).length)} have also held a role at a policy institute or research group that has had one of the AI grants.`)}`+
-    table(th('Person','namecol')+th('In government')+th('At the funded group')+th('Source'),Array.from(groupBy(safe.bridge,'name'),([name,rows])=>`<tr><th scope="row"><span class="table-name"><strong>${esc(name)}</strong></span>${safeCircle.has(name)?`<small>Anthropic: ${esc(safeCircle.get(name).role)}</small>`:''}</th><td data-label="In government">${esc(rows[0].office)}</td><td data-label="At the funded group" class="stated">${rows.map(r=>`${safePage(r)}<small>${esc(r.role+(r.when?', '+r.when:''))}</small>`).join('')}</td><td data-label="Source" class="gov-links">${safeSources(unique(rows.map(r=>r.source+'\t'+r.url)).map(x=>x.split('\t')))}</td></tr>`).join(''),'directory staff-grid gov-people safe-people')+
+    table(th('Person','namecol')+th('In government')+th('At the funded group')+th('Source'),Array.from(groupBy(safe.bridge,'name'),([name,rows])=>`<tr><th scope="row"><span class="table-name">${personLink('bridge',name,name)}</span>${safeCircle.has(name)?`<small>Anthropic: ${esc(safeCircle.get(name).role)}</small>`:''}</th><td data-label="In government">${esc(rows[0].office)}</td><td data-label="At the funded group" class="stated">${rows.map(r=>`${safePage(r)}<small>${esc(r.role+(r.when?', '+r.when:''))}</small>`).join('')}</td><td data-label="Source" class="gov-links">${safeSources(unique(rows.map(r=>r.source+'\t'+r.url)).map(x=>x.split('\t')))}</td></tr>`).join(''),'directory staff-grid gov-people safe-people')+
     note('A grant to a group is not a payment to a person who worked there, and some of these roles ended before its first grant. University posts and jobs at OpenAI are left out.')+'</section>';
 }
 function safeOverview(){
@@ -82,7 +82,7 @@ function safePeoplePage(){
   return prose(`These ${safePeople.length} people have had a role at a group in the evaluator study, or at a government office that tests AI, and also at Anthropic or Coefficient Giving. For ${n('anthropic')} the other side is Anthropic. For ${n('coefficient')} it is the funder. The roles need not have overlapped in time.`)+
     filterbar([filter('Find a person, a group or a role'),select('org','Testing group',{'':'All groups',...orgs}),select('side','Other side',{'':'Both',...safeSides})])+
     resultbar(rows.length,'of '+safePeople.length+' people',(all?'':resetLink('safety/people'))+exportButton('people-on-both-sides',rows.flatMap(r=>r.rows),safePersonCsv))+
-    (rows.length?table(th('Person','namecol')+th('At the testing group')+th('At Anthropic or the funder')+th('Sources'),rows.map(r=>`<tr><th scope="row"><span class="table-name"><strong>${esc(r.name)}</strong></span></th><td data-label="At the testing group">${r.rows.map(x=>`${orgLink(x.org)}<small>${esc(x.role)}</small>`).join('')}</td><td data-label="At Anthropic or the funder" class="stated">${orgLink(r.side)}<small>${esc(r.other)}</small>${safeTied.has(r.name)?`<small>${link('safety','Also at '+safeSides[r.side==='anthropic'?'coefficient':'anthropic'],'textlink')}</small>`:''}</td><td data-label="Sources" class="gov-links">${safeSources(r.urls.map(u=>[safeSource(u),u]))}</td></tr>`).join(''),'directory staff-grid gov-people safe-people'):noResults('safety/people'))+
+    (rows.length?table(th('Person','namecol')+th('At the testing group')+th('At Anthropic or the funder')+th('Sources'),rows.map(r=>`<tr><th scope="row"><span class="table-name">${personLink('both',r.name,r.name)}</span></th><td data-label="At the testing group">${r.rows.map(x=>`${orgLink(x.org)}<small>${esc(x.role)}</small>`).join('')}</td><td data-label="At Anthropic or the funder" class="stated">${orgLink(r.side)}<small>${esc(r.other)}</small>${safeTied.has(r.name)?`<small>${link('safety','Also at '+safeSides[r.side==='anthropic'?'coefficient':'anthropic'],'textlink')}</small>`:''}</td><td data-label="Sources" class="gov-links">${safeSources(r.urls.map(u=>[safeSource(u),u]))}</td></tr>`).join(''),'directory staff-grid gov-people safe-people'):noResults('safety/people'))+
     note('Roles are as the sources give them, and some people have moved since. Fellowships and residencies count as roles. The list comes from public pages and may lack others.')+
     sourceLinks([ref(evalRepo,'The study’s people table','data/tables/people_edges.csv'),storyLink('evaluators'),link('safety','Who pays for AI safety work','textlink')]);
 }
@@ -93,6 +93,7 @@ function safeOrg(id){
   if(id==='anthropic')items.push(roleLink('safety','Ties to an AI safety funder',`${capital(numberWord(safe.ties.length))} people with a role at Coefficient Giving and at Anthropic`));
   if(r)items.push(roleLink('safety/grants',wordCount(r.n,'grant')+' for AI work',`${usd(r.usd)} from Coefficient Giving, ${r.first===r.last?r.first:r.first+' to '+r.last}`,'',{org:id}));
   if(mine.length)items.push(roleLink('safety/people','People on both sides',`${wordCount(mine.length,'person','people')} with a role here and at Anthropic or Coefficient Giving`,'',{org:id}));
+  if(id==='metr')items.push(metrRole());
   return items.length?`<div class="related-work">${stamp('AI safety')}${items.join('')}</div>`:'';
 }
 const safeSheets=sheet=>band('AI safety')+
@@ -101,7 +102,7 @@ const safeSheets=sheet=>band('AI safety')+
   sheet('The funder and Anthropic',capital(numberWord(safe.ties.length))+' people with a role at both.','funder-and-anthropic',safe.ties,safeTieCsv)+
   sheet('Groups led by Anthropic’s trustees','Their grants on any subject, with each trustee’s post.','groups-led-by-trustees',safe.trustees,safeTrusteeCsv)+
   sheet('People on both sides','One row per person and testing group.','people-on-both-sides',safe.both,safePersonCsv)+
-  (safe.bridge.length?sheet('Officials at funded groups','People on the Government pages who held a role at a group with one of the grants.','officials-at-funded-groups',safe.bridge,safeBridgeCsv):'');
+  (safe.bridge.length?sheet('Officials at funded groups','People on the Government pages who held a role at a group with one of the grants.','officials-at-funded-groups',safe.bridge,safeBridgeCsv):'')+metrSheets(sheet);
 const safeGuide=()=>['AI safety','• Amounts in testing-groups-paid and groups-led-by-trustees cover grants on any subject. Do not add them to each other or to ai-safety-grants. The same awards appear in more than one.','• In ai-safety-grants, recipient joins two spellings of one organization. The name on the funder’s list is in as_listed.',''];
 const safeMethods=()=>[['safety','AI safety',prose(
     `The grants come from Coefficient Giving’s own searchable list, copied on ${longDate(safe.read)}. The table holds every grant under its heading for advanced AI. Dates are award dates. The funder sometimes changes an amount after an award. The count leaves out grants on AI under its other headings and gifts by other funders.`,
@@ -114,7 +115,7 @@ function safetyPage(){
   if(view===null)return missing();
   const titles={'':['Who pays for AI safety work',`One funder has awarded ${usd(safeTotal)} for work on advanced AI. ${capital(numberWord(safe.ties.length))} people have had roles at both it and Anthropic, and it has paid many of the groups that test AI models.`],
     grants:['Grants for work on advanced AI','Every grant Coefficient Giving lists under its heading for advanced AI since 2015.'],
-    people:['People on both sides',`${safePeople.length} people who have worked with a testing group and with Anthropic or the funder.`]};
+    people:['People on both sides',`${safePeople.length} people who have worked with a testing group and with Anthropic or the funder.`],metr:metrTitle()};
   setTitle(titles[view][0]);
-  return container(headline(view?'AI safety  /  '+safeViews[view]:'AI safety',titles[view][0],titles[view][1],[shared()])+safeTabs()+{'':safeOverview,grants:safeGrantsPage,people:safePeoplePage}[view]());
+  return container(headline(view?'AI safety  /  '+safeViews[view]:'AI safety',titles[view][0],titles[view][1],[shared()])+safeTabs()+{'':safeOverview,grants:safeGrantsPage,people:safePeoplePage,metr:metrPage}[view]());
 }
