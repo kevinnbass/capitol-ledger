@@ -1,14 +1,14 @@
 'use strict';
 const brand=()=>`<a class="brand" href="#/" aria-label="Capitol Ledger home"><img width="34" height="34" src="${localAsset('mark.svg')}" alt=""><span>Capitol Ledger</span></a>`;
 const navigation=[['members','Members',['members','member','compare']],['committees','Committees',['committees','committee','recipient','recipients','fund','funds']],['bills','Bills',['bills','bill']],['government','Government',['government']],['organizations','Organizations',['organization','organizations']],['analysis','Analysis',['analysis']],['methodology','Methodology',['methodology']]];
-const recordLinks=[['ledger','Contribution records'],['donors','Donors'],['recipients','Campaign recipients'],['funds','Outside committees'],['outside','Other money'],['network','Wider network'],['statements','Statements & staff'],['safety','AI safety funding'],['people','People']];
+const recordLinks=[['ledger','Contribution records'],['donors','Donors'],['recipients','Campaign recipients'],['funds','Outside committees'],['outside','Other money'],['network','Wider network'],['statements','Statements & staff'],['safety','AI safety funding'],['chips','Chips and Nvidia'],['people','People']];
 function siteHeader(){
   const records=[...recordLinks,['compare','Compare members']];
   const menu=items=>items.map(([key,title])=>activeLink(key,title,key===page)).join('');
   const entry=([target,label,pages])=>activeLink(target,label,pages.includes(page));
   return `<div class="wrap nav-wrap">${brand()}<nav aria-label="Main navigation" id="topnav">
   ${navigation.slice(0,3).map(entry).join('')}
-  <details class="nav-records ${['ledger','donors','donor','network','outside','statements','letters','staff','travel','safety','people','person'].includes(page)?'current':''}"><summary>Records${icon('down',14)}</summary><div>${menu(records)}</div></details>
+  <details class="nav-records ${['ledger','donors','donor','network','outside','statements','letters','staff','travel','safety','chips','people','person'].includes(page)?'current':''}"><summary>Records${icon('down',14)}</summary><div>${menu(records)}</div></details>
   ${navigation.slice(3).map(entry).join('')}<div class="phone-links">${menu([...records,['data','Download data']])}</div></nav>
   <div class="nav-actions"><button class="icon-btn" title="Search (/)" aria-label="Search all records" data-action="search">${icon('search',21)}</button>
   ${anchor(href('data'),icon('download',17)+'Download data','btn primary')}
@@ -18,7 +18,7 @@ function siteFooter(){
   const column=(name,items)=>`<div class="footer-col">${stamp(name)}${items.map(([key,label])=>link(key,label)).join('')}</div>`;
   return `<div class="wrap"><div class="footer-main"><div>${brand()}<p>Independent research on campaign finance, lobbying and the U.S. Congress.</p>
     <p>119th Congress · 2026 edition</p></div>
-    ${column('Explore',[['members','Members of Congress'],['committees','Committees'],['bills','AI bills'],['government','Government'],['organizations','Organizations'],['compare','Compare members'],['analysis','Analysis']])}
+    ${column('Explore',[['members','Members of Congress'],['committees','Committees'],['bills','AI bills'],['government','Government'],['organizations','Organizations'],['compare','Compare members'],['analysis','Analysis'],['release','Who could stop a release?']])}
     ${column('Records',recordLinks)}
     <div class="footer-col">${stamp('Research')+link('methodology','Methodology')+link('data','Sources & downloads')+external(directoryURL(),'Printable directory')}</div></div>
     <div class="footer-note"><span>Built from public disclosures. A contribution alone cannot establish influence.</span><button class="textlink" data-action="top">Back to top</button></div></div>`;
@@ -196,7 +196,9 @@ function dataPage(){
     publicSheets(sheet)+
     govSheets(sheet)+
     safeSheets(sheet)+
+    releaseSheets(sheet)+
     prsSheets(sheet)+
+    chipsSheets(sheet)+
     band('Other records')+
     sheet('Outside committees','Super PAC receipts and transfers from Public First Action, tracked separately.','outside-committees',funds,fundCsv)+
     Object.entries(otherTypes).map(([key,title])=>sheet(title,outsideNotes[key],key,outsideRows(key),otherCsv)).join('')+
@@ -332,7 +334,7 @@ const routes={
   funds:fundsPage,fund:()=>fundPage(fundIndex.get(param)),
   committees:committeesPage,committee:()=>panelPage(committees.get(param)),recipients:recipientsPage,
   recipient:()=>recipientPage(recipientMap.get(param)),donors:donorsPage,donor:()=>donorPage(donorMap.get(param)),
-  bills:billsPage,bill:()=>billPage(lawMap.get(param)),statements:statementsPage,letters:lettersPage,staff:staffPage,travel:travelPage,government:governmentPage,safety:safetyPage,people:peoplePage,person:()=>personPage(prsInfo.get(param)),ledger,outside:outsidePage,network:()=>param?wideMember(wide.people.get(param)):widePage(),
+  bills:billsPage,bill:()=>billPage(lawMap.get(param)),statements:statementsPage,letters:lettersPage,staff:staffPage,travel:travelPage,government:governmentPage,safety:safetyPage,chips:chipsPage,release:releasePage,people:peoplePage,person:()=>personPage(prsInfo.get(param)),ledger,outside:outsidePage,network:()=>param?wideMember(wide.people.get(param)):widePage(),
   data:dataPage,analysis:()=>param?storyPage(storyMap.get(param)):analysisPage(),methodology:methodsPage
 };
 function parseHash(){
@@ -487,6 +489,8 @@ function searchResults(input){
     searchSection('State recipients',stateResults,r=>found(href('analysis/states',{payer:r.payer,q:r.name,section:'entries'}),r.name,statePayers[r.payer]+' · '+wordCount(r.n,'entry','entries'),'receipt'),'',q,5),
     searchSection('Statements',said,s=>found(href('statements',{q}),members.get(s.b).name+' · '+saidIn[s.kind],clip(s.quote,110),'users'),'statements',q,2),
     metrFound(q),
+    chipsFound(q),
+    releaseFound(q),
     searchSection('AI safety grants',grantsFound,r=>found(href('safety/grants',{q}),r.org+' · '+usd(r.usd),clip(r.title,90)+' · '+date(r.date),'receipt'),'safety/grants',q,3),
     searchSection('Contribution records',filings,r=>found(href('ledger',{record:r.id}),cash(r.amount)+' · '+members.get(r.b).name,donorMap.get(r.donor).name+' · '+date(r.date),'receipt'),'ledger',q,3)
   ];

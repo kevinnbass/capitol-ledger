@@ -55,7 +55,7 @@ function billsPage(){
   const used=hasFilters(['topic','congress','side','party','status','q']);
   return container(headline('Legislation  /  2013–2026','AI bills in Congress',
     `Find the ${count(aiLaws.length)} bills and resolutions whose titles name AI or a use of it, such as deepfakes or chatbots, ${laws.filter(b=>b.chip).length} bills on chip exports, and the ${bills.length} bills named in lobbying reports for Anthropic. Some bills belong to more than one group.`,[link('analysis/lobbying','Read the lobbying analysis','btn primary'),shared()])+
-    (person?info('Sponsored or cosponsored by '+anchor(mlink(person,{view:'bills'}),esc(person.name),'textlink')+' · '+resetLink()):!used?congressChart():'')+
+    releaseLine()+(person?info('Sponsored or cosponsored by '+anchor(mlink(person,{view:'bills'}),esc(person.name),'textlink')+' · '+resetLink()):!used?congressChart():'')+
     filterbar([filter('Title, number or sponsor'),select('topic','Topic',lawTopics,topic),select('congress','Congress',{'':'Every Congress',...Object.fromEntries(congresses.map(n=>[n,congressName(n)]))}),
       select('party','Sponsor’s party',{'':'Any sponsor',D:'Democratic sponsor',R:'Republican sponsor',I:'Independent sponsor'}),select('status','Status',{'':'Any status',...steps})])+
     resultbar(arr.length,'of '+count(pool.length)+' bills',(used?resetLink('bills',person?{member:person.key}:{}):'')+resultOrder(lawSorts,'newest')+exportButton('ai-bills',arr,lawCsv))+

@@ -97,6 +97,19 @@ function prsGrantsOf(id,trustee){
 // Words or a year that place a post in time.
 // A person whose row holds an advisory seat that no source read shows as ended (confirm14d: Cuéllar, a State Department advisory board) does not get "Posts held earlier".
 const prsSeatOpen=new Set(['tino-cuellar']);
+// Rule J (confirm14d task 2): a line from the table of officials says under which administration the person was named, and does not say the post has ended:
+// "<post>, <office>, named <date> under the Biden administration", or for a post read on an archived White House page, "<post>, under the Biden administration (White House page of <date>)".
+// The administration comes from the archive the page sits in or from the date the person was named; a date outside a known term stops the page.
+const prsTerms=[['Biden','2021-01-20','2025-01-20']];
+const prsMon3='jan feb mar apr may jun jul aug sep oct nov dec'.split(' ');
+const prsAdmin=r=>{
+  if(prsHost(r.post_url)==='bidenwhitehouse.archives.gov')return 'Biden';
+  const m=(r.when||'').match(/^named ([A-Z][a-z]{2,4})\.? (\d{1,2}), (\d{4})$/), mo=m&&prsMon3.indexOf(m[1].slice(0,3).toLowerCase());
+  if(!m||mo<0)throw new Error('officials line with no date that places it: '+r.name);
+  const d=m[3]+'-'+String(mo+1).padStart(2,'0')+'-'+m[2].padStart(2,'0'), t=prsTerms.find(([,a,b])=>d>=a&&d<b);
+  if(!t)throw new Error('officials line outside a known term: '+r.name+' '+d);return t[0];};
+const prsOfficial=r=>{const a='under the '+prsAdmin(r)+' administration';
+  return prsHost(r.post_url)==='bidenwhitehouse.archives.gov'?capital(r.post)+', '+a+(r.when?' ('+prsWhen(r.when,r.post_url)+')':''):capital(r.post)+', '+r.office+(r.when?', '+r.when:'')+' '+a;};
 const prsPlaced=/\b(former|formerly|earlier|until|administration)\b|\b(19|20)\d\d\b/i;
 function prsBuild(p){
   const k=t=>p.keys[t]||[];
@@ -136,7 +149,7 @@ function prsBuild(p){
     put(g(),r.posts,src.length||!filed?src:filing,filed);if(r.group!=='away'&&!prsSeatOpen.has(p.id))(g().heldRoles=g().heldRoles||new Set()).add(prsRole(r.posts)); // 'away': a seat held beside the job, which may be a present one
   }
   // Rule 9 (finding 14): a post from the Biden White House's archived pages says so. Rule 8 (finding 13): the label names the page's publisher.
-  for(const r of officials){const arch=prsHost(r.post_url)==='bidenwhitehouse.archives.gov';put(g(),capital(r.post)+', '+(arch?'Biden administration':r.office)+(r.when?' ('+prsWhen(r.when,r.post_url)+')':''),[[prsPublishers[prsHost(r.post_url)]||r.office,r.post_url]]);}
+  for(const r of officials)put(g(),prsOfficial(r),[[prsPublishers[prsHost(r.post_url)]||r.office,r.post_url]]);
   // The source of a bridge row is for the role at the group, in that group's row.
   for(const r of bridge)put(g(),r.office,[]);
   for(const r of council)put(g(),r.work,[['Announcement',councilPage]]);

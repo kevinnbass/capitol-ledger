@@ -8,13 +8,15 @@ Search for a member of Congress by name, state or district. Open a contribution 
 | --- | --- |
 | [Members](https://kevinnbass.github.io/capitol-ledger/#/members) | Compare profiles and follow contributions to campaign committees. |
 | [Bills](https://kevinnbass.github.io/capitol-ledger/#/bills) | Find AI and chip export bills since 2013, with sponsors, dates and status. |
+| [Who could stop a release?](https://kevinnbass.github.io/capitol-ledger/#/release) | Read the bills, laws and rules that answer one question: could anyone in government stop or delay the first release of an AI model? |
 | [Statements and staff](https://kevinnbass.github.io/capitol-ledger/#/statements) | Read what members have said about Anthropic. See staff moves and three privately funded trips. |
 | [Organizations](https://kevinnbass.github.io/capitol-ledger/#/organizations) | Follow the records for 140 companies, nonprofits, public agencies, research groups and other organizations. |
 | [AI safety funding](https://kevinnbass.github.io/capitol-ledger/#/safety) | Search the grants of one large funder and see its ties to Anthropic. |
+| [Chips and Nvidia](https://kevinnbass.github.io/capitol-ledger/#/chips) | Follow dated events on exports of advanced AI chips to China, each with its source, and the published studies they draw on. |
 | [Committees](https://kevinnbass.github.io/capitol-ledger/#/committees) | See who serves on a panel and inspect the records behind its totals. |
 | [Analysis](https://kevinnbass.github.io/capitol-ledger/#/analysis) | Explore how the picture changes by party, donor and fundraising channel. |
 | [Records](https://kevinnbass.github.io/capitol-ledger/#/ledger) | Filter individual entries and trace refunds and adjustments. |
-| [Download data](https://kevinnbass.github.io/capitol-ledger/#/data) | Get 74 CSV tables, their field guide and a printable directory. |
+| [Download data](https://kevinnbass.github.io/capitol-ledger/#/data) | Get 79 CSV tables, their field guide and a printable directory. |
 
 ## New in the December 17, 2026 edition
 
@@ -39,7 +41,7 @@ Congressional panel totals describe money associated with members on each roster
 
 The studies use different rosters and closing dates. For example, the [committee referral analysis](https://kevinnbass.github.io/capitol-ledger/#/analysis/commerce) uses a November 23 snapshot. The December 16 service history on a member’s profile does not change that roster. Each analysis links to the records and definitions behind it.
 
-The [methodology](https://kevinnbass.github.io/capitol-ledger/#/methodology) explains the dates, matching decisions and limitations. The [contributions and posts study](https://github.com/kevinnbass/congress-nvidia-posts-anthropic-gifts/tree/f57d4627b4b1ad0da5fc7a874dd8ebfdc38a688b) and [wider network study](https://github.com/kevinnbass/anthropic-network-money-congress/tree/1abad0ee86424e64b65364cd81906c026bd190f7) use different inclusion rules.
+The [methodology](https://kevinnbass.github.io/capitol-ledger/#/methodology) explains the dates, matching decisions and limitations. The [contributions and posts study](https://github.com/kevinnbass/congress-nvidia-posts-anthropic-gifts/tree/d65231234845b115dfa5a9c50ac75906d82fd69b) and [wider network study](https://github.com/kevinnbass/anthropic-network-money-congress/tree/1abad0ee86424e64b65364cd81906c026bd190f7) use different inclusion rules.
 
 ## Offline access
 

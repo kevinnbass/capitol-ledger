@@ -1418,3 +1418,30 @@ dialog::backdrop{background:rgb(13 26 34 / .46)}
 .metr-companies th:nth-child(3){width:8.5em}
 @media(min-width:731px){:is(.metr-filed,.metr-announced,.metr-announced-more) :is(th,td).amount{display:table-cell;text-align:right;line-height:inherit}}
 .metr-sub{font-family:inherit;font-size:16px;font-weight:600;letter-spacing:0;margin:22px 0 6px}
+.chips-events h3.metr-sub{margin:34px 0 0;padding-bottom:10px}
+.chips-events ol{border-top:1px solid var(--ink)}
+.chips-events .event-links span{color:var(--body)}
+.chips-in{display:block;margin:0 0 5px}
+.chips-date{white-space:nowrap}
+.chips-short th.chips-date{width:12%}
+.chips-short th.namecol{width:55%}
+.chips-short th.chips-what,.chips-short th.chips-what .table-name{font-weight:400}
+@media(max-width:730px){.staff-grid.chips-short tbody tr{grid-template-columns:minmax(0,1fr);gap:6px}.staff-grid.chips-short tbody tr>td[data-label],.staff-grid.chips-short tbody tr>th[scope=row]{grid-area:auto;grid-column:1/-1}.staff-grid.chips-short tbody td.chips-date{white-space:normal}}
+.release-sub{font-family:inherit;font-size:16px;font-weight:600;letter-spacing:0;margin:22px 0 6px}
+.release-table .namecol{width:22%}
+@media(min-width:731px){.release-table{table-layout:fixed}.release-table thead th:nth-child(2){width:22%}.release-table thead th:nth-child(3),.release-table thead th:nth-child(4){width:28%}.release-notread thead th:nth-child(2),.release-notread thead th:nth-child(3){width:39%}}
+.release-table td{vertical-align:top}
+.release-verdict{font-weight:650;color:var(--ink)}
+.release-words{margin-top:7px;font-size:13.5px;color:var(--muted)}
+.release-words summary{cursor:pointer;color:var(--accent);overflow-wrap:anywhere}
+.release-words blockquote{margin:6px 0 0;font-size:14px;line-height:1.5;color:var(--body);overflow-wrap:anywhere}
+.release-words blockquote span{color:var(--muted)}
+.release-table th .gov-links{display:block;margin-top:6px;font-size:14px}
+.release-table th .gov-links .textlink{display:block;width:fit-content;margin-top:5px;font-size:14px}
+.release-more td{padding-top:0}
+.release-more .details{margin:0 0 8px}
+.release-list{margin:0}
+.release-list>div{padding:10px 0;border-top:1px solid var(--line)}
+.release-list dt{font-weight:600;font-size:15px;color:var(--ink)}
+.release-list dd{margin:4px 0 0;font-size:15px;color:var(--body)}
+@media(max-width:730px){.release-table .release-cell,.release-table .release-more td{grid-column:1/-1}.release-table .release-more td:before{display:none}}
